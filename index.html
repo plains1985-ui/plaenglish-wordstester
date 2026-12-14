@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>プレインズ英単語 総合定着度マネジメントシステム｜学楽塾ブレインズ 蒲生校</title>
+  <title>プレインズ英単語マスター｜学楽塾ブレインズ 蒲生校</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -21,9 +21,15 @@
     body { background-color: var(--bg); color: var(--text); margin: 0; padding: 10px 10px 72px; display: flex; justify-content: center; min-height: 100vh; }
     .container { background: var(--card-bg); border-radius: 18px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08); width: 100%; max-width: 580px; padding: 16px 14px; margin: 0 auto auto; overflow-x: hidden; }
     
-    /* ナビゲーションタブ（4タブ構成・スマホ縦画面でもはみ出さない） */
+    /* ナビゲーションタブ（4タブ構成・スマホ縦画面でも文字切れゼロ） */
     .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: #e2e8f0; border-radius: 12px; padding: 3px; margin-bottom: 16px; gap: 3px; }
-    .nav-tab { padding: 8px 2px; border: none; border-radius: 9px; font-size: 0.7rem; font-weight: bold; cursor: pointer; background: transparent; color: var(--muted); transition: 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-tab {
+      padding: 7px 2px; border: none; border-radius: 9px; font-size: 0.71rem; font-weight: bold;
+      cursor: pointer; background: transparent; color: var(--muted); transition: 0.2s;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      line-height: 1.15; white-space: nowrap;
+    }
+    .nav-tab-ico { font-size: 1rem; line-height: 1; }
     .nav-tab.active { background: #ffffff; color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.06); }
 
     .school-tag { text-align: center; font-size: 0.75rem; font-weight: bold; color: #4338ca; background: #eef2ff; display: inline-block; padding: 3px 10px; border-radius: 20px; margin: 0 auto 6px; }
@@ -636,8 +642,7 @@
   <div id="home-screen">
     <div class="header-wrap">
       <div class="school-tag">学楽塾ブレインズ 蒲生校 オリジナル</div>
-      <h1>プレインズ英単語 総合定着度マネジメントシステム</h1>
-      <div class="subtitle">必須英単語・超基礎・基本1,120語・文法機能語・定期テスト自作対応</div>
+      <h1 style="margin-bottom:12px;">プレインズ英単語マスター</h1>
     </div>
 
     <!-- 総合レベル（Lv.0〜100）ビジュアライズカード -->
@@ -654,10 +659,10 @@
     </div>
 
     <div class="nav-tabs">
-      <button type="button" class="nav-tab active" id="tab-learn" onclick="switchTab('learn')">📚 ステージ学習</button>
-      <button type="button" class="nav-tab" id="tab-diag" onclick="switchTab('diag')">🎯 実力チェック</button>
-      <button type="button" class="nav-tab" id="tab-stats" onclick="switchTab('stats')">📊 累計分析</button>
-      <button type="button" class="nav-tab" id="tab-data" onclick="switchTab('data')">💾 登録・管理</button>
+      <button type="button" class="nav-tab active" id="tab-learn" onclick="switchTab('learn')"><span class="nav-tab-ico">📚</span><span>ステージ学習</span></button>
+      <button type="button" class="nav-tab" id="tab-diag" onclick="switchTab('diag')"><span class="nav-tab-ico">🎯</span><span>実力テスト</span></button>
+      <button type="button" class="nav-tab" id="tab-stats" onclick="switchTab('stats')"><span class="nav-tab-ico">📊</span><span>成績・報告</span></button>
+      <button type="button" class="nav-tab" id="tab-data" onclick="switchTab('data')"><span class="nav-tab-ico">💾</span><span>登録・管理</span></button>
     </div>
 
     <!-- タブ1：ステージ学習 -->
@@ -799,30 +804,6 @@
       <div class="section-title" style="margin-bottom:8px;">📈 定点観測・ガチ実力テストの成長推移履歴</div>
       <div class="wrong-list" id="gachi-history-list" style="margin-bottom:18px;"></div>
 
-      <!-- 体験授業・新入会生 お試し実力診断モード（通常の学習記録には一切混ざりません） -->
-      <div class="trial-hero">
-        <h3>🌱 体験授業・新入会生 お試し実力診断（塾タブレット用）</h3>
-        <p>体験生・入塾検討生のお名前を入力して実力を診断します。<strong>通常の学習データや復習リストには一切記録が残らない</strong>ため、塾のタブレットで何人でも連続して診断できます。</p>
-        <div class="trial-inputs">
-          <select id="trial-grade-input" class="report-input">
-            <option value="小6">小6</option>
-            <option value="中1">中1</option>
-            <option value="中2" selected>中2</option>
-            <option value="中3">中3</option>
-            <option value="高1">高1</option>
-          </select>
-          <input type="text" id="trial-name-input" class="report-input" placeholder="体験生のお名前（例：佐藤くん）">
-          <select id="trial-count-input" class="report-input">
-            <option value="15">15問お試し</option>
-            <option value="20" selected>20問標準</option>
-            <option value="30">30問しっかり</option>
-          </select>
-        </div>
-        <button type="button" class="btn-trial-start" onclick="startTrialDiagnostic()">
-          🌱 体験生の実力診断をスタートする（カルテ自動作成） →
-        </button>
-      </div>
-
       <div class="diag-hero">
         <h2>🎯 在籍生用 総合実力チェック（実力診断テスト）</h2>
         <p>入塾時の初期診断・学習途中の到達度確認・入試直前の総仕上げとして、範囲を選んで実力を測定します。出題形式（4択・ノート筆記自己判定）も自由に選べます。</p>
@@ -852,7 +833,31 @@
       </div>
 
       <div class="section-title" style="margin-bottom:8px;">📋 過去の総合実力チェック履歴</div>
-      <div class="wrong-list" id="diag-history-list"></div>
+      <div class="wrong-list" id="diag-history-list" style="margin-bottom:18px;"></div>
+
+      <!-- 体験授業・新入会生 お試し実力診断モード（通常の学習記録には一切混ざりません） -->
+      <div class="trial-hero">
+        <h3>🌱 体験授業・新入会生 お試し実力診断（塾タブレット用）</h3>
+        <p>体験生・入塾検討生のお名前を入力して実力を診断します。<strong>通常の学習データや復習リストには一切記録が残らない</strong>ため、塾のタブレットで何人でも連続して診断できます。</p>
+        <div class="trial-inputs">
+          <select id="trial-grade-input" class="report-input">
+            <option value="小6">小6</option>
+            <option value="中1">中1</option>
+            <option value="中2" selected>中2</option>
+            <option value="中3">中3</option>
+            <option value="高1">高1</option>
+          </select>
+          <input type="text" id="trial-name-input" class="report-input" placeholder="体験生のお名前（例：佐藤くん）">
+          <select id="trial-count-input" class="report-input">
+            <option value="15">15問お試し</option>
+            <option value="20" selected>20問標準</option>
+            <option value="30">30問しっかり</option>
+          </select>
+        </div>
+        <button type="button" class="btn-trial-start" onclick="startTrialDiagnostic()">
+          🌱 体験生の実力診断をスタートする（カルテ自動作成） →
+        </button>
+      </div>
     </div>
 
     <!-- タブ3：累計分析（先生へワンタップ報告・日別学習時間・苦手一覧練習・単元別マップ） -->
@@ -860,8 +865,8 @@
       <!-- 先生へワンタップ報告カード -->
       <div class="report-hero-card">
         <div class="report-hero-title">
-          <span>📤 先生へ進捗・学習時間を報告する</span>
-          <span style="font-size:0.72rem;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:12px;">LINE貼り付け対応</span>
+          <span style="font-size:0.9rem;">📤 先生へ進捗・学習時間を報告</span>
+          <span style="font-size:0.68rem;background:rgba(255,255,255,0.22);padding:2px 8px;border-radius:12px;white-space:nowrap;">LINE送信OK</span>
         </div>
         <div class="report-profile-row">
           <select id="student-grade-input" class="report-input" onchange="saveStudentProfile()">
@@ -875,16 +880,16 @@
           </select>
           <input type="text" id="student-name-input" class="report-input" placeholder="自分の名前（例：山田 太郎）" oninput="saveStudentProfile()">
         </div>
-        <button type="button" class="btn-send-report" onclick="copyTeacherReport()">
-          📋 進捗レポート＆学習時間コードをコピーする（先生に送信）
+        <button type="button" class="btn-send-report" style="font-size:0.86rem;" onclick="copyTeacherReport()">
+          📋 先生に送るレポートをコピーする
         </button>
       </div>
 
       <!-- 日別のアプリ学習時間記録 -->
       <div class="study-time-box">
-        <div class="study-time-summary">
-          <span>⏱ アプリ学習時間ログ（自動計測）</span>
-          <span id="study-time-total-label">累計 0分（今日 0分）</span>
+        <div class="study-time-summary" style="gap:6px;">
+          <span style="white-space:nowrap;">⏱ 学習時間ログ</span>
+          <span id="study-time-total-label" style="white-space:nowrap;">累計 0分（今日 0分）</span>
         </div>
         <div class="study-time-chips" id="study-time-chips-container"></div>
       </div>
