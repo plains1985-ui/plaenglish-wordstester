@@ -3510,8 +3510,20 @@ function buildTeacherReportPayload() {
       miss: srsData[w.id].missCount || 0
     }));
 
+  const fullBackupState = {
+    srsData,
+    stageMeta,
+    formatStats,
+    diagHistory,
+    customDecks,
+    selectedTitleId,
+    customTitleParts,
+    studentProfile,
+    dailyStudySec
+  };
+
   const jsonObj = {
-    v: 20,
+    v: 21,
     type: 'student_report',
     name,
     grade,
@@ -3523,7 +3535,8 @@ function buildTeacherReportPayload() {
     totalStudyMins: Math.round(totalSec / 60),
     dailyStudy: dailyLogArr,
     units: unitSummary,
-    weakTop10
+    weakTop10,
+    backup: fullBackupState
   };
 
   const timeLines = dailyLogArr.length > 0
