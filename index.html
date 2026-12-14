@@ -3550,7 +3550,7 @@ function showScreen(id) {
 
 // ================= データ書き出し・読み込み =================
 function exportProgress() {
-  const payload = JSON.stringify({ srsData, stageMeta, formatStats, diagHistory, gachiHistory, customDecks, selectedTitleId, customTitleParts, studentProfile, dailyStudySec });
+  const payload = 'BRAINS_BACKUP:' + JSON.stringify(buildCompactBackupObj(9999));
   document.getElementById('export-textarea').value = payload;
 }
 
@@ -3563,15 +3563,27 @@ function copyExportData() {
 }
 
 function importProgress() {
-  const raw = document.getElementById('import-textarea').value.trim();
+  let raw = document.getElementById('import-textarea').value.trim();
   if (!raw) {
     alert('復元するデータコードを貼り付けてください。');
     return;
   }
   try {
+    const bracePos = raw.indexOf('{');
+    if (bracePos !== -1) raw = raw.slice(bracePos);
     const parsed = JSON.parse(raw);
     if (typeof parsed !== 'object' || parsed === null) throw new Error('Invalid format');
-    if (parsed.srsData) {
+    if (parsed.v === 25 && typeof parsed.s === 'string') {
+      srsData = unpackSrsEntries(parsed.s);
+      stageMeta = parsed.m || {};
+      if (parsed.f) formatStats = { ...formatStats, ...parsed.f };
+      diagHistory = parsed.d || [];
+      gachiHistory = parsed.g || [];
+      customDecks = parsed.c || [];
+      if (parsed.t) customTitleParts = { ...customTitleParts, ...parsed.t };
+      if (parsed.p) studentProfile = { ...studentProfile, ...parsed.p };
+      if (parsed.y) dailyStudySec = { ...parsed.y };
+    } else if (parsed.srsData) {
       srsData = parsed.srsData;
       stageMeta = parsed.stageMeta || {};
       if (parsed.formatStats) formatStats = { ...formatStats, ...parsed.formatStats };
@@ -3579,9 +3591,9 @@ function importProgress() {
       gachiHistory = parsed.gachiHistory || [];
       customDecks = parsed.customDecks || [];
       selectedTitleId = parsed.selectedTitleId || 'auto';
-        if (parsed.customTitleParts) customTitleParts = { ...customTitleParts, ...parsed.customTitleParts };
-        if (parsed.studentProfile) studentProfile = { ...parsed.studentProfile, ...parsed.studentProfile };
-        if (parsed.dailyStudySec) dailyStudySec = { ...parsed.dailyStudySec };
+      if (parsed.customTitleParts) customTitleParts = { ...customTitleParts, ...parsed.customTitleParts };
+      if (parsed.studentProfile) studentProfile = { ...parsed.studentProfile, ...parsed.studentProfile };
+      if (parsed.dailyStudySec) dailyStudySec = { ...parsed.dailyStudySec };
     } else {
       srsData = parsed;
       stageMeta = {};
@@ -3700,6 +3712,87 @@ function syncProfileInputs() {
   if (nEl && studentProfile.name) nEl.value = studentProfile.name;
 }
 
+
+// ================= 超軽量配列圧縮バックアップ（LINE 1通に確実に収める） =================
+function packSrsEntries(maxEntries = 9999) {
+  const keys = Object.keys(srsData);
+  // 優先順：ミスが多い・直近で復習期限が近い順に並べる
+  keys.sort((a, b) => {
+    const ra = srsData[a], rb = srsData[b];
+    if ((rb.missCount || 0) !== (ra.missCount || 0)) return (rb.missCount || 0) - (ra.missCount || 0);
+    return (rb.nextDue || 0) - (ra.nextDue || 0);
+  });
+  const picked = keys.slice(0, maxEntries);
+  return picked.map(id => {
+    const r = srsData[id];
+    const bf = r.byFmt || {};
+    const ej = bf['en-ja'] || {};
+    const je = bf['ja-en'] || {};
+    const ws = bf['write-self'] || {};
+    const sp = bf['svg-prep'] || {};
+    const dueMin = Math.round((r.nextDue || 0) / 60000);
+    const arr = [
+      r.stage || 0,
+      dueMin,
+      r.missCount || 0,
+      r.attempts || 0,
+      r.correctTotal || 0,
+      ej.attempts || 0,
+      ej.correct || 0,
+      je.attempts || 0,
+      je.correct || 0,
+      ws.attempts || 0,
+      ws.correct || 0,
+      sp.attempts || 0,
+      sp.correct || 0
+    ];
+    while (arr.length > 1 && arr[arr.length - 1] === 0) arr.pop();
+    const id36 = parseInt(id, 10).toString(36);
+    return `${id36}:${arr.map(n => n.toString(36)).join(',')}`;
+  }).join(';');
+}
+
+function unpackSrsEntries(packedStr) {
+  const out = {};
+  if (!packedStr) return out;
+  packedStr.split(';').forEach(tok => {
+    if (!tok) return;
+    const [id36, valsStr] = tok.split(':');
+    if (!id36 || !valsStr) return;
+    const id = String(parseInt(id36, 36));
+    const v = valsStr.split(',').map(x => parseInt(x || '0', 36) || 0);
+    const byFmt = {};
+    if (v[5] || v[6]) byFmt['en-ja'] = { attempts: v[5] || 0, correct: v[6] || 0 };
+    if (v[7] || v[8]) byFmt['ja-en'] = { attempts: v[7] || 0, correct: v[8] || 0 };
+    if (v[9] || v[10]) byFmt['write-self'] = { attempts: v[9] || 0, correct: v[10] || 0 };
+    if (v[11] || v[12]) byFmt['svg-prep'] = { attempts: v[11] || 0, correct: v[12] || 0 };
+    out[id] = {
+      stage: v[0] || 0,
+      nextDue: (v[1] || 0) * 60000,
+      missCount: v[2] || 0,
+      attempts: v[3] || 0,
+      correctTotal: v[4] || 0,
+      byFmt
+    };
+  });
+  return out;
+}
+
+function buildCompactBackupObj(maxSrs = 9999) {
+  return {
+    v: 25,
+    s: packSrsEntries(maxSrs),
+    m: stageMeta,
+    f: formatStats,
+    d: diagHistory.slice(-20),
+    g: gachiHistory.slice(-20),
+    c: customDecks,
+    t: customTitleParts,
+    p: studentProfile,
+    y: dailyStudySec
+  };
+}
+
 function buildTeacherReportPayload() {
   const ov = computeOverallLevel();
   const name = (studentProfile.name || '').trim() || '名前未設定';
@@ -3716,78 +3809,60 @@ function buildTeacherReportPayload() {
     mins: Math.max(1, Math.round((dailyStudySec[k] || 0) / 60))
   }));
 
-  // 単元ごとの進捗サマリー
+  // 単元ごとの進捗サマリー（未着手単元は省略して超軽量化）
   const trackParts = [0, 17, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
   const unitSummary = trackParts.map(p => {
     const st = getPartStats(p);
-    return {
-      part: p,
-      label: getStageLabel(p),
-      lv: st.partLevel,
-      acc: st.cumAccuracy,
-      tries: st.sessionTries,
-      doneModes: st.completedModesCount,
-      reqModes: st.fmtKeys.length
-    };
-  });
+    if (st.partLevel === 0 && st.cumAccuracy === 0 && st.sessionTries === 0) return null;
+    return [p, st.partLevel, st.cumAccuracy, st.sessionTries, st.completedModesCount, st.fmtKeys.length];
+  }).filter(Boolean);
 
-  // 苦手ワースト10
+  // 苦手ワースト10（コンパクト配列）
   const weakTop10 = getAllWordDatabase()
     .filter(w => w.part < 100 && srsData[w.id] && (srsData[w.id].missCount || 0) > 0)
     .sort((a, b) => (srsData[b.id].missCount || 0) - (srsData[a.id].missCount || 0))
     .slice(0, 10)
-    .map(w => ({
-      en: w.en,
-      ja: w.meaning ? `${w.ja}（${w.meaning}）` : w.ja,
-      stage: getStageLabel(w.part),
-      miss: srsData[w.id].missCount || 0
-    }));
-
-  const fullBackupState = {
-    srsData,
-    stageMeta,
-    formatStats,
-    diagHistory,
-    gachiHistory,
-    customDecks,
-    selectedTitleId,
-    customTitleParts,
-    studentProfile,
-    dailyStudySec
-  };
-
-  const jsonObj = {
-    v: 21,
-    type: 'student_report',
-    name,
-    grade,
-    reportDate,
-    totalLv: ov.totalLv,
-    overallAcc: ov.overallAcc,
-    mastered: ov.mastered,
-    totalCount: ov.totalCount,
-    totalStudyMins: Math.round(totalSec / 60),
-    dailyStudy: dailyLogArr,
-    units: unitSummary,
-    weakTop10,
-    gachiHistory: gachiHistory.slice(-15),
-    backup: fullBackupState
-  };
+    .map(w => [w.en, w.meaning ? `${w.ja}（${w.meaning}）` : w.ja, getStageLabel(w.part), srsData[w.id].missCount || 0]);
 
   const timeLines = dailyLogArr.length > 0
     ? dailyLogArr.slice(0, 7).map(x => `${x.label} ${x.mins}分`).join(' / ')
     : '記録なし';
 
-  const textSummary =
+  const headerText =
 `【プレインズ英単語 学習報告】
 生徒：${grade} ${name}（${reportDate}）
 総合Lv：Lv.${ov.totalLv}/100 ｜ 累計正答率：${ov.overallAcc}%
 定着済：${ov.mastered}/${ov.totalCount}語 ｜ 累計学習時間：${formatMinutesLabel(totalSec)}
 直近の学習時間：${timeLines}${gachiHistory.length > 0 ? '\n最新ガチテスト：' + gachiHistory[gachiHistory.length - 1].scopeLabel + ' ' + gachiHistory[gachiHistory.length - 1].acc + '%（' + gachiHistory[gachiHistory.length - 1].perfect + '/' + gachiHistory[gachiHistory.length - 1].total + '問）' : ''}
---- 講師アプリ取り込みコード ---
-BRAINS_REPORT:${JSON.stringify(jsonObj)}`;
+--- 講師アプリ取り込みコード ---`;
 
-  return textSummary;
+  // LINEの1吹き出し上限（約4,500字）に必ず収まるように自動調整
+  let maxSrsForLine = 9999;
+  let fullText = '';
+  while (true) {
+    const jsonObj = {
+      v: 25,
+      type: 'student_report',
+      name,
+      grade,
+      reportDate,
+      totalLv: ov.totalLv,
+      overallAcc: ov.overallAcc,
+      mastered: ov.mastered,
+      totalCount: ov.totalCount,
+      totalStudyMins: Math.round(totalSec / 60),
+      dailyStudy: dailyLogArr.slice(0, 10).map(d => [d.date, d.label, d.mins]),
+      u: unitSummary,
+      w: weakTop10,
+      g: gachiHistory.slice(-10),
+      pak: buildCompactBackupObj(maxSrsForLine)
+    };
+    fullText = `${headerText}\nBRAINS_REPORT:${JSON.stringify(jsonObj)}`;
+    if (fullText.length <= 4400 || maxSrsForLine <= 40) break;
+    maxSrsForLine = Math.floor(maxSrsForLine * 0.65);
+  }
+
+  return fullText;
 }
 
 function copyTeacherReport() {
