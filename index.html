@@ -593,6 +593,40 @@
     .karte-rank { font-size: 1.25rem; font-weight: 900; color: #4f46e5; margin: 4px 0; }
     .karte-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
     .karte-cell { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 8px; font-size: 0.78rem; }
+
+    /* 定点観測・ガチ実力テスト（一発勝負・伸び率推移記録） */
+    .gachi-hero {
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);
+      color: #ffffff; border-radius: 14px; padding: 16px; margin-bottom: 16px;
+      box-shadow: 0 6px 15px -3px rgba(185, 28, 28, 0.35);
+      border: 1.5px solid #fca5a5;
+    }
+    .gachi-hero h2 { margin: 0 0 6px; font-size: 1.08rem; color: #fef08a; display: flex; align-items: center; gap: 6px; }
+    .gachi-hero p { margin: 0 0 12px; font-size: 0.8rem; line-height: 1.45; opacity: 0.95; }
+    .gachi-scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+    .gachi-scope-btn {
+      background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.28); color: #ffffff;
+      border-radius: 9px; padding: 8px 8px; text-align: left; cursor: pointer; font-size: 0.78rem;
+    }
+    .gachi-scope-btn.active { background: rgba(254, 240, 138, 0.25); border-color: #fef08a; }
+    .gachi-scope-btn strong { display: block; font-size: 0.83rem; color: #fef08a; }
+    .gachi-controls-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 6px; margin-bottom: 10px; }
+    .btn-gachi-start {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: #fef08a; color: #7f1d1d; font-weight: 900; font-size: 0.95rem; cursor: pointer;
+    }
+    .gachi-quiz-banner {
+      background: #fef2f2; border: 2px solid #ef4444; color: #991b1b;
+      border-radius: 10px; padding: 7px 10px; font-size: 0.78rem; font-weight: bold;
+      margin-bottom: 10px; text-align: center;
+    }
+    .delta-badge {
+      display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 0.72rem; font-weight: 900;
+      margin-left: 4px;
+    }
+    .delta-up { background: #dcfce7; color: #166534; }
+    .delta-down { background: #fee2e2; color: #991b1b; }
+    .delta-same { background: #f1f5f9; color: #475569; }
   </style>
 </head>
 <body>
@@ -720,8 +754,51 @@
       </div>
     </div>
 
-    <!-- タブ2：総合実力チェック ＆ 体験生お試し診断 -->
+    <!-- タブ2：定点観測ガチ実力テスト ＆ 実力チェック ＆ 体験生お試し診断 -->
     <div id="view-diag" class="hidden">
+      <!-- ① 定点観測・ガチ実力テスト（全員一斉よーいドン＆成長推移記録） -->
+      <div class="gachi-hero">
+        <h2>🔥 定点観測・ガチ実力テスト（一発勝負モード）</h2>
+        <p>週1回・月1回の実力測定用です。<strong>「怪しいボタンなし・途中中断なし」の本番一発勝負</strong>でスコアと所要時間を記録し、前回からの伸び率（＋◯％）を自動追跡します。</p>
+        <div class="gachi-scope-grid">
+          <button type="button" class="gachi-scope-btn active" id="gscope-essential" onclick="selectGachiScope('essential')">
+            <strong>🌟 必須英単語・超基礎</strong>
+            <span>全150項目からランダム</span>
+          </button>
+          <button type="button" class="gachi-scope-btn" id="gscope-core15" onclick="selectGachiScope('core15')">
+            <strong>📖 基本単語 Stage 1〜5</strong>
+            <span>重要前半560語から出題</span>
+          </button>
+          <button type="button" class="gachi-scope-btn" id="gscope-core" onclick="selectGachiScope('core')">
+            <strong>📘 基本単語 Stage 1〜10</strong>
+            <span>全1,120語から横断出題</span>
+          </button>
+          <button type="button" class="gachi-scope-btn" id="gscope-all" onclick="selectGachiScope('all')">
+            <strong>👑 全範囲ミックス総合</strong>
+            <span>単語・前置詞・熟語・文法</span>
+          </button>
+        </div>
+        <div class="gachi-controls-row">
+          <select id="gachi-count-select" class="report-input">
+            <option value="20">20問ガチ勝負</option>
+            <option value="30" selected>30問ガチ勝負（標準）</option>
+            <option value="50">50問ガチ勝負（模試）</option>
+            <option value="100">100問ガチ勝負（特大）</option>
+          </select>
+          <select id="gachi-mode-select" class="report-input">
+            <option value="en-ja" selected>① 英→日 4択（意味スピード）</option>
+            <option value="ja-en">② 日→英 4択（単語選択力）</option>
+            <option value="write-self">③ ✍️ ノート筆記（スペルガチ判定）</option>
+          </select>
+        </div>
+        <button type="button" class="btn-gachi-start" onclick="startGachiTest()">
+          🔥 条件を確定してガチ実力テストを開始！（よーいスタート）
+        </button>
+      </div>
+
+      <div class="section-title" style="margin-bottom:8px;">📈 定点観測・ガチ実力テストの成長推移履歴</div>
+      <div class="wrong-list" id="gachi-history-list" style="margin-bottom:18px;"></div>
+
       <!-- 体験授業・新入会生 お試し実力診断モード（通常の学習記録には一切混ざりません） -->
       <div class="trial-hero">
         <h3>🌱 体験授業・新入会生 お試し実力診断（塾タブレット用）</h3>
@@ -1002,6 +1079,7 @@
       </div>
     </div>
     <div id="trial-quiz-banner" class="trial-banner-active hidden">🌱 体験授業・初回実力診断モード中（記録は保存されません）</div>
+    <div id="gachi-quiz-banner" class="gachi-quiz-banner hidden">🔥 定点観測・ガチ実力テスト本番中（中断・怪しいボタンなしの一発勝負！）</div>
     <div class="question-card">
       <div class="question-sub hidden" id="question-sub-prompt">この前置詞のコアイメージ図解を選ぼう！</div>
       <div class="word-box"><div class="word" id="question-word">have</div></div>
@@ -1377,6 +1455,9 @@ let formatStats = {
   'svg-prep': { attempts: 0, correct: 0 }
 };
 let diagHistory = [];
+let gachiHistory = [];
+let isGachiMode = false;
+let selectedGachiScope = 'essential';
 let studentProfile = { grade: '中2', name: '' };
 let dailyStudySec = {};
 let isTrialMode = false;
@@ -1399,6 +1480,7 @@ function loadSRS() {
         stageMeta = parsed.stageMeta || {};
         if (parsed.formatStats) formatStats = { ...formatStats, ...parsed.formatStats };
         diagHistory = parsed.diagHistory || [];
+        gachiHistory = parsed.gachiHistory || [];
         customDecks = parsed.customDecks || [];
         selectedTitleId = parsed.selectedTitleId || 'auto';
         if (parsed.customTitleParts) customTitleParts = { ...customTitleParts, ...parsed.customTitleParts };
@@ -1416,6 +1498,7 @@ function loadSRS() {
           srsData = parsed.srsData || {};
           stageMeta = parsed.stageMeta || {};
           diagHistory = parsed.diagHistory || [];
+        gachiHistory = parsed.gachiHistory || [];
         } else {
           srsData = parsed;
         }
@@ -1469,6 +1552,7 @@ function saveSRS() {
       stageMeta,
       formatStats,
       diagHistory,
+      gachiHistory,
       customDecks,
       selectedTitleId,
       customTitleParts,
@@ -2224,6 +2308,90 @@ function renderDashboard() {
   }
 }
 
+
+// ================= 定点観測・ガチ実力テスト（一発勝負・伸び率記録） =================
+function selectGachiScope(scope) {
+  selectedGachiScope = scope;
+  ['essential', 'core15', 'core', 'all'].forEach(s => {
+    document.getElementById(`gscope-${s}`).classList.toggle('active', s === scope);
+  });
+}
+
+function startGachiTest() {
+  const count = parseInt(document.getElementById('gachi-count-select').value, 10) || 30;
+  const chosenMode = document.getElementById('gachi-mode-select').value || 'en-ja';
+  const allDb = getAllWordDatabase();
+
+  let pool = [];
+  if (selectedGachiScope === 'essential') {
+    pool = [...essentialWordDatabase, ...superBasicDatabase];
+  } else if (selectedGachiScope === 'core15') {
+    pool = coreWordDatabase.filter(w => w.part <= 5);
+  } else if (selectedGachiScope === 'core') {
+    pool = coreWordDatabase;
+  } else {
+    pool = allDb.filter(w => w.part < 100);
+  }
+
+  isTrialMode = false;
+  isGachiMode = true;
+  document.getElementById('trial-quiz-banner').classList.add('hidden');
+  document.getElementById('gachi-quiz-banner').classList.remove('hidden');
+
+  pendingQuizConfig = { type: 'gachi', partNum: 0, subMode: 'normal', label: '🔥 ガチ実力テスト' };
+  quizData = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+
+  snapshotClearedParts();
+  mode = chosenMode;
+  isTimeAttack = true;
+  currentIdx = 0;
+  perfectCount = 0;
+  choiceCorrectCount = 0;
+  elapsedBeforePause = 0;
+  sessionResults = [];
+  localStorage.removeItem(PAUSE_STORAGE_KEY);
+
+  showScreen('quiz-screen');
+  const timerBadge = document.getElementById('timer-badge');
+  timerBadge.classList.remove('hidden');
+  startTime = Date.now();
+  updateTimer();
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(updateTimer, 100);
+
+  nextQuestion();
+}
+
+function renderGachiHistory() {
+  const list = document.getElementById('gachi-history-list');
+  if (!list) return;
+  if (!gachiHistory || gachiHistory.length === 0) {
+    list.innerHTML = '<div style="padding:14px; text-align:center; color:var(--muted); font-size:0.82rem;">まだガチ実力テストの記録がありません。上の赤いボタンから第1回目の定点観測を受けよう！</div>';
+    return;
+  }
+  list.innerHTML = '';
+  [...gachiHistory].reverse().slice(0, 20).forEach(h => {
+    let deltaHtml = '<span class="delta-badge delta-same">初回基準</span>';
+    if (typeof h.delta === 'number') {
+      if (h.delta > 0) deltaHtml = `<span class="delta-badge delta-up">＋${h.delta}% UP</span>`;
+      else if (h.delta < 0) deltaHtml = `<span class="delta-badge delta-down">${h.delta}%</span>`;
+      else deltaHtml = `<span class="delta-badge delta-same">±0%</span>`;
+    }
+    const div = document.createElement('div');
+    div.className = 'wrong-item';
+    div.innerHTML = `
+      <div>
+        <span class="part-badge" style="background:#fee2e2;color:#991b1b;">${h.scopeLabel}</span>
+        <span style="font-size:0.72rem;color:var(--muted);">${h.modeLabel || ''} ・ ${h.date}</span>
+      </div>
+      <div style="font-weight:bold; color:${h.acc >= 80 ? 'var(--success)' : '#b91c1c'}; text-align:right;">
+        ${h.perfect}/${h.total}問 (${h.acc}%)${deltaHtml}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
 function renderDiagHistory() {
   const list = document.getElementById('diag-history-list');
   if (!diagHistory || diagHistory.length === 0) {
@@ -2366,7 +2534,8 @@ function switchTab(tab) {
     document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
   });
   if (tab === 'stats') renderStatsTab();
-  if (tab === 'diag') renderDiagHistory();
+  if (tab === 'diag') renderGachiHistory();
+  renderDiagHistory();
   if (tab === 'data') renderCustomDeckManager();
 }
 
@@ -2550,7 +2719,9 @@ function restoreStandardModeOptions(preferredVal = null) {
 
 function openSetupModal(type, partNum, subMode, preferredMode = null) {
   isTrialMode = false;
+  isGachiMode = false;
   document.getElementById('trial-quiz-banner').classList.add('hidden');
+  document.getElementById('gachi-quiz-banner').classList.add('hidden');
   const titleEl = document.getElementById('modal-stage-title');
   const descEl = document.getElementById('modal-stage-desc');
   const modeGroup = document.getElementById('modal-mode-group');
@@ -2969,8 +3140,19 @@ function nextQuestion() {
 
   unsureMarked = false;
   const unsureBtn = document.getElementById('unsure-toggle-btn');
-  unsureBtn.classList.remove('active');
-  unsureBtn.innerText = '🤔 パッと出てこない・怪しい';
+  const pauseBtn = document.querySelector('.btn-pause');
+  const finishNowBtn = document.querySelector('.btn-finish-now');
+  if (isGachiMode) {
+    unsureBtn.classList.add('hidden');
+    if (pauseBtn) pauseBtn.classList.add('hidden');
+    if (finishNowBtn) finishNowBtn.innerText = '🏳️ 途中終了';
+  } else {
+    unsureBtn.classList.remove('hidden');
+    unsureBtn.classList.remove('active');
+    unsureBtn.innerText = '🤔 パッと出てこない・怪しい';
+    if (pauseBtn) pauseBtn.classList.remove('hidden');
+    if (finishNowBtn) finishNowBtn.innerText = '🏁 今日はここまで';
+  }
 
   const current = quizData[currentIdx];
   const rec = getWordRecord(current.id);
@@ -3216,6 +3398,37 @@ function showResult() {
   }
   if (karteEl) karteEl.classList.add('hidden');
 
+  if (isGachiMode || pendingQuizConfig.type === 'gachi') {
+    const scopeNames = {
+      essential: '必須英単語・超基礎',
+      core15: '基本単語 Stage 1〜5',
+      core: '基本単語 Stage 1〜10',
+      all: '全範囲ミックス総合'
+    };
+    const modeNames = { 'en-ja': '英→日4択', 'ja-en': '日→英4択', 'write-self': 'ノート筆記' };
+    const scopeLabel = scopeNames[selectedGachiScope] || '定点観測テスト';
+    const modeLabel = modeNames[mode] || mode;
+    const totalSec = Math.round(((elapsedBeforePause + (Date.now() - startTime)) / 1000));
+
+    // 前回の同範囲ガチテストとの伸び率を計算
+    const prevSame = [...gachiHistory].reverse().find(h => h.scopeKey === selectedGachiScope);
+    const delta = prevSame ? (acc - prevSame.acc) : null;
+
+    const d = new Date();
+    const dateStr = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    gachiHistory.push({
+      date: dateStr,
+      scopeKey: selectedGachiScope,
+      scopeLabel,
+      modeLabel,
+      total,
+      perfect: perfectCount,
+      acc,
+      delta,
+      sec: totalSec
+    });
+  }
+
   if (pendingQuizConfig.type === 'diag') {
     const scopeNames = {
       essential: '必須英単語・超基礎',
@@ -3259,7 +3472,16 @@ function showResult() {
   }
 
   const noticeEl = document.getElementById('unlock-notice');
-  if (newlyUnlocked.length > 0) {
+  if (isGachiMode && gachiHistory.length > 0) {
+    const latest = gachiHistory[gachiHistory.length - 1];
+    const deltaStr = latest.delta === null
+      ? '🆕 初回基準スコアを記録しました！次回から伸び率が自動表示されます'
+      : (latest.delta > 0
+          ? `📈 前回比 ＋${latest.delta}% UP！（素晴らしい伸びです！）`
+          : (latest.delta === 0 ? '➡️ 前回と同じスコア（安定キープ中！）' : `📉 前回比 ${latest.delta}%（苦手単元を復習してリベンジしよう！）`));
+    noticeEl.innerHTML = `🔥 <strong>定点観測・ガチ実力テスト結果【${latest.scopeLabel} / ${latest.total}問】</strong><br>${deltaStr}`;
+    noticeEl.classList.remove('hidden');
+  } else if (newlyUnlocked.length > 0) {
     const names = newlyUnlocked.map(p => getStageLabel(p)).join('・');
     const nextParts = newlyUnlocked.filter(p => p < 10).map(p => `Stage ${p + 1}`).join('・');
     noticeEl.innerHTML = `🎉 <strong>${names} の累計正答率が80%を突破しました！</strong>` + 
@@ -3304,9 +3526,12 @@ function startRetry() {
 
 function backToHome() {
   isTrialMode = false;
+  isGachiMode = false;
   document.getElementById('trial-quiz-banner').classList.add('hidden');
+  document.getElementById('gachi-quiz-banner').classList.add('hidden');
   if (timerInterval) clearInterval(timerInterval);
   renderDashboard();
+  renderGachiHistory();
   renderDiagHistory();
   showScreen('home-screen');
 }
@@ -3320,7 +3545,7 @@ function showScreen(id) {
 
 // ================= データ書き出し・読み込み =================
 function exportProgress() {
-  const payload = JSON.stringify({ srsData, stageMeta, formatStats, diagHistory, customDecks, selectedTitleId, customTitleParts, studentProfile, dailyStudySec });
+  const payload = JSON.stringify({ srsData, stageMeta, formatStats, diagHistory, gachiHistory, customDecks, selectedTitleId, customTitleParts, studentProfile, dailyStudySec });
   document.getElementById('export-textarea').value = payload;
 }
 
@@ -3346,6 +3571,7 @@ function importProgress() {
       stageMeta = parsed.stageMeta || {};
       if (parsed.formatStats) formatStats = { ...formatStats, ...parsed.formatStats };
       diagHistory = parsed.diagHistory || [];
+      gachiHistory = parsed.gachiHistory || [];
       customDecks = parsed.customDecks || [];
       selectedTitleId = parsed.selectedTitleId || 'auto';
         if (parsed.customTitleParts) customTitleParts = { ...customTitleParts, ...parsed.customTitleParts };
@@ -3360,7 +3586,8 @@ function importProgress() {
     migrateLegacyWordStats();
     saveSRS();
     renderDashboard();
-    renderDiagHistory();
+    renderGachiHistory();
+  renderDiagHistory();
     renderCustomDeckManager();
     alert('学習データの復元が完了しました！');
     switchTab('learn');
@@ -3383,7 +3610,8 @@ function resetAllProgress() {
     localStorage.removeItem(PAUSE_STORAGE_KEY);
     saveSRS();
     renderDashboard();
-    renderDiagHistory();
+    renderGachiHistory();
+  renderDiagHistory();
     switchTab('learn');
   }
 }
@@ -3515,6 +3743,7 @@ function buildTeacherReportPayload() {
     stageMeta,
     formatStats,
     diagHistory,
+    gachiHistory,
     customDecks,
     selectedTitleId,
     customTitleParts,
@@ -3536,6 +3765,7 @@ function buildTeacherReportPayload() {
     dailyStudy: dailyLogArr,
     units: unitSummary,
     weakTop10,
+    gachiHistory: gachiHistory.slice(-15),
     backup: fullBackupState
   };
 
@@ -3548,7 +3778,7 @@ function buildTeacherReportPayload() {
 生徒：${grade} ${name}（${reportDate}）
 総合Lv：Lv.${ov.totalLv}/100 ｜ 累計正答率：${ov.overallAcc}%
 定着済：${ov.mastered}/${ov.totalCount}語 ｜ 累計学習時間：${formatMinutesLabel(totalSec)}
-直近の学習時間：${timeLines}
+直近の学習時間：${timeLines}${gachiHistory.length > 0 ? '\n最新ガチテスト：' + gachiHistory[gachiHistory.length - 1].scopeLabel + ' ' + gachiHistory[gachiHistory.length - 1].acc + '%（' + gachiHistory[gachiHistory.length - 1].perfect + '/' + gachiHistory[gachiHistory.length - 1].total + '問）' : ''}
 --- 講師アプリ取り込みコード ---
 BRAINS_REPORT:${JSON.stringify(jsonObj)}`;
 
@@ -3763,7 +3993,8 @@ loadSRS();
 syncProfileInputs();
 startStudyTimeTracker();
 renderDashboard();
-renderDiagHistory();
+renderGachiHistory();
+  renderDiagHistory();
 renderCustomDeckManager();
 </script>
 </body>
