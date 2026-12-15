@@ -735,8 +735,7 @@
       <!-- カテゴリーA：基本単語ステージ（Stage 1〜10：1,120語） -->
       <div id="cat-view-words" class="hidden">
         <div class="section-header">
-          <div class="section-title">基本単語ステージ（全1,120語：累計80%で次解放）</div>
-          <button type="button" class="unlock-toggle" id="unlock-all-btn" onclick="toggleUnlockAll()">🔒 全Stage一時解放</button>
+          <div class="section-title">基本単語ステージ（全1,120語：全Stage自由受験OK）</div>
         </div>
         <div class="part-list" id="part-list-container"></div>
       </div>
@@ -2259,24 +2258,20 @@ function renderDashboard() {
   const listContainer = document.getElementById('part-list-container');
   listContainer.innerHTML = '';
 
-  let prevCleared = true;
   for (let p = 1; p <= 10; p++) {
     const st = getPartStats(p);
     const isCleared = st.completedModesCount === 3 || st.partLevel >= 80;
-    const isUnlocked = forceUnlockAll || prevCleared;
 
     const card = document.createElement('div');
-    card.className = 'part-card' + (isCleared ? ' cleared' : (!isUnlocked ? ' locked' : ''));
+    card.className = 'part-card' + (isCleared ? ' cleared' : '');
 
     let pillHtml = '';
     if (st.completedModesCount === 3) {
       pillHtml = `<span class="status-pill pill-clear">👑 3形式制覇</span>`;
     } else if (isCleared) {
       pillHtml = `<span class="status-pill pill-clear">✅ 総合80%達成</span>`;
-    } else if (isUnlocked) {
-      pillHtml = `<span class="status-pill pill-active">🔥 ${st.completedModesCount}/3形式完了</span>`;
     } else {
-      pillHtml = `<span class="status-pill pill-lock">🔒 Stage ${p - 1}達成で解放</span>`;
+      pillHtml = `<span class="status-pill pill-active">🔥 ${st.completedModesCount}/3形式完了</span>`;
     }
     const lvHtml = `<span class="status-pill pill-lv">Lv.${st.partLevel}</span>`;
     const triesHtml = `<span class="status-pill pill-tries">受験 ${st.sessionTries}回</span>`;
@@ -2289,7 +2284,7 @@ function renderDashboard() {
         <div class="part-name">Stage ${p} ${pillHtml} ${lvHtml} ${triesHtml}</div>
         <div style="font-weight:bold; font-size:0.84rem; color:${barColor};">3形式総合 ${st.partLevel}%</div>
       </div>
-      ${buildFmtMiniPillsHtml(st, p, isUnlocked)}
+      ${buildFmtMiniPillsHtml(st, p, true)}
       <div class="part-meta">
         <span>受験済の正答率: ${st.cumAccuracy}% (${st.totalCorrect}/${st.totalAttempts}問)</span>
         <span>要復習: ${weakCount}語</span>
@@ -2299,17 +2294,15 @@ function renderDashboard() {
         <div class="target-line" title="合格ライン 80%"></div>
       </div>
       <div class="part-actions">
-        <button type="button" class="btn-part-start" ${!isUnlocked ? 'disabled' : ''} onclick="openSetupModal('part', ${p}, 'normal')">
-          ${isUnlocked ? `Stage ${p} を受験する` : 'ロック中'}
+        <button type="button" class="btn-part-start" onclick="openSetupModal('part', ${p}, 'normal')">
+          Stage ${p} を受験する
         </button>
-        <button type="button" class="btn-part-weak" ${(!isUnlocked || weakCount === 0) ? 'disabled' : ''} onclick="openSetupModal('part', ${p}, 'weak')">
+        <button type="button" class="btn-part-weak" ${weakCount === 0 ? 'disabled' : ''} onclick="openSetupModal('part', ${p}, 'weak')">
           弱点のみ(${weakCount})
         </button>
       </div>
     `;
     listContainer.appendChild(card);
-
-    prevCleared = isCleared;
   }
 }
 
@@ -2959,7 +2952,7 @@ function snapshotClearedParts() {
   prevClearedParts = new Set();
   for (let p = 1; p <= 10; p++) {
     const st = getPartStats(p);
-    if ((st.cumAccuracy >= 80 && st.mastered >= Math.ceil(st.total * 0.5)) || st.masteryRate >= 80) {
+    if (st.completedModesCount === 3 || st.partLevel >= 80) {
       prevClearedParts.add(p);
     }
   }
@@ -3470,7 +3463,7 @@ function showResult() {
   const newlyUnlocked = [];
   for (let p = 1; p <= 10; p++) {
     const st = getPartStats(p);
-    const clearedNow = (st.cumAccuracy >= 80 && st.mastered >= Math.ceil(st.total * 0.5)) || st.masteryRate >= 80;
+    const clearedNow = st.completedModesCount === 3 || st.partLevel >= 80;
     if (!prevClearedParts.has(p) && clearedNow) {
       newlyUnlocked.push(p);
     }
@@ -3488,9 +3481,7 @@ function showResult() {
     noticeEl.classList.remove('hidden');
   } else if (newlyUnlocked.length > 0) {
     const names = newlyUnlocked.map(p => getStageLabel(p)).join('・');
-    const nextParts = newlyUnlocked.filter(p => p < 10).map(p => `Stage ${p + 1}`).join('・');
-    noticeEl.innerHTML = `🎉 <strong>${names} の累計正答率が80%を突破しました！</strong>` + 
-      (nextParts ? `<br>次のステージ【${nextParts}】が解放されました！` : '');
+    noticeEl.innerHTML = `🎉 <strong>${names} の3形式総合達成率が80%を突破しました！</strong><br>このステージは合格ライン達成です！`;
     noticeEl.classList.remove('hidden');
   } else {
     noticeEl.classList.add('hidden');
