@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>プレインズ英単語マスター｜学楽塾ブレインズ 蒲生校</title>
+  <title>プレインズ 学習ターミナル v6.0｜学楽塾ブレインズ 蒲生校</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -750,6 +750,58 @@
       background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 0 8px 8px 0;
       padding: 8px 10px; margin-top: 6px; font-size: 0.77rem; color: #1e3a8a; line-height: 1.48;
     }
+
+    .recall-form-step {
+      background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      padding: 9px 10px; margin-top: 8px;
+    }
+    .recall-form-step.step-q { border-color: #38bdf8; background: #f0f9ff; }
+    .recall-form-step.step-a { border-color: #34d399; background: #ecfdf5; }
+    .recall-step-lbl {
+      font-size: 0.74rem; font-weight: 900; display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 4px; color: #0f172a;
+    }
+    .recall-step-badge {
+      font-size: 0.65rem; padding: 2px 7px; border-radius: 99px; font-weight: bold;
+    }
+    .badge-front { background: #0284c7; color: #ffffff; }
+    .badge-back { background: #059669; color: #ffffff; }
+    .recall-title-pill {
+      display: inline-block; font-size: 0.7rem; font-weight: bold;
+      background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+      padding: 1px 7px; border-radius: 6px; margin-left: 4px;
+    }
+    .recall-status-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      background: #e2e8f0; padding: 4px; border-radius: 10px; margin-bottom: 8px;
+    }
+    .recall-status-tab {
+      padding: 6px 4px; border: none; border-radius: 7px; font-size: 0.73rem;
+      font-weight: bold; background: transparent; color: #475569; cursor: pointer;
+    }
+    .recall-status-tab.active {
+      background: #ffffff; color: #0f766e; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .recall-card-item.is-done {
+      background: #f8fafc; border-color: #cbd5e1; opacity: 0.88;
+    }
+    .recall-stock-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;
+    }
+    .btn-stock-retry {
+      padding: 8px 6px; border-radius: 8px; border: 1.5px solid #f59e0b;
+      background: #fffbeb; color: #b45309; font-weight: bold; font-size: 0.76rem; cursor: pointer;
+    }
+    .btn-stock-retry.active-state {
+      background: #f59e0b; color: #ffffff;
+    }
+    .btn-stock-done {
+      padding: 8px 6px; border-radius: 8px; border: 1.5px solid #10b981;
+      background: #ecfdf5; color: #047857; font-weight: bold; font-size: 0.76rem; cursor: pointer;
+    }
+    .btn-stock-done.active-state {
+      background: #10b981; color: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -759,7 +811,7 @@
   <div id="home-screen">
     <div class="header-wrap">
       <div class="school-tag">学楽塾ブレインズ 蒲生校 生徒情報ターミナル</div>
-      <h1 style="margin-bottom:10px;">プレインズ 学習ターミナル</h1>
+      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v6.0</span></h1>
     </div>
 
     <!-- 大モード切り替えバー（英単語 / 授業リコール / テスト・目標 / 連携・報告） -->
@@ -1153,36 +1205,70 @@
         <div id="pred-sets-list"></div>
       </div>
 
-      <!-- 生徒自身でも授業ラスト2分で追加できるフォーム -->
+      <!-- 生徒自身でも授業ラスト2分で迷わず追加できる3ステップフォーム -->
       <div class="backup-box" style="background:#f0fdfa;border-color:#99f6e4;">
-        <div class="section-title" style="color:#0f766e;">➕ 今日の授業ポイントを追加する（授業ラスト2分メモ）</div>
-        <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:6px;margin-top:6px;">
-          <select id="new-recall-subj" class="report-input" style="border-color:#cbd5e1;">
-            <option value="英語">英語</option>
-            <option value="数学">数学</option>
-            <option value="国語">国語</option>
-            <option value="理科">理科</option>
-            <option value="社会">社会</option>
-          </select>
-          <input type="text" id="new-recall-teacher" class="report-input" style="border-color:#cbd5e1;" placeholder="担当先生名（任意）">
+        <div class="section-title" style="color:#0f766e;">➕ 今日の授業リコールカードを作る</div>
+        <div style="font-size:0.74rem;color:#0f766e;margin-top:3px;line-height:1.4;">
+          <strong>「②問題（オモテ面）」</strong>がテストで聞かれ、<strong>「③答え・写真（ウラ面）」</strong>がタップで開く正解になります！
         </div>
-        <input type="text" id="new-recall-q" placeholder="タイトル・問い（例：to＋動詞の原形の3つの訳し方 / 12/15 数学ノート）">
-        <textarea id="new-recall-a" style="height:58px;" placeholder="先生の教え・答え（写真を添付した場合は空欄のまま保存もOK！）"></textarea>
-        <div class="photo-attach-row">
-          <label class="btn-photo-pick" for="new-recall-photo-input">📷 ノート・板書写真を添付</label>
-          <input type="file" id="new-recall-photo-input" accept="image/*" style="display:none;" onchange="handleRecallPhotoSelect(this)">
-          <span id="new-recall-photo-status" style="font-size:0.74rem;color:#0f766e;font-weight:bold;">未添付</span>
-          <button type="button" id="btn-clear-recall-photo" class="hidden" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:3px 7px;font-size:0.72rem;font-weight:bold;cursor:pointer;" onclick="clearPendingRecallPhoto()">✕ 取消</button>
+
+        <!-- ① 科目・単元タイトル -->
+        <div class="recall-form-step">
+          <div class="recall-step-lbl">
+            <span>① 教科・単元タイトル（整理用ラベル）</span>
+            <span style="font-size:0.66rem;color:var(--muted);">テスト時は上のタグに表示</span>
+          </div>
+          <div style="display:grid;grid-template-columns:0.9fr 1.5fr;gap:6px;">
+            <select id="new-recall-subj" class="report-input" style="border-color:#cbd5e1;padding:7px 8px;">
+              <option value="英語">英語</option>
+              <option value="数学">数学</option>
+              <option value="国語">国語</option>
+              <option value="理科">理科</option>
+              <option value="社会">社会</option>
+            </select>
+            <input type="text" id="new-recall-title" style="margin:0;padding:7px 9px;" placeholder="単元タイトル（例：動名詞 / 一次関数）">
+          </div>
+          <input type="hidden" id="new-recall-teacher" value="">
         </div>
-        <img id="new-recall-photo-preview" class="recall-photo-thumb hidden" alt="プレビュー">
-        <button type="button" class="btn-save-custom" style="width:100%;background:#0d9488;" onclick="addStudentRecallCard()">
-          ＋ リコール帳に保存する（明日から自動出題）
+
+        <!-- ② 問題（オモテ面：出題される文） -->
+        <div class="recall-form-step step-q">
+          <div class="recall-step-lbl">
+            <span style="color:#0369a1;">② ❓ 問題文（テストで聞かれる質問）</span>
+            <span class="recall-step-badge badge-front">オモテ面（出題）</span>
+          </div>
+          <textarea id="new-recall-q" style="height:52px;margin:2px 0 0;background:#ffffff;" placeholder="例：「お寿司を食べるのはどうですか？」を英語で書くと？&#10;（ここに入れた文章がクイズの問題として出ます！）"></textarea>
+        </div>
+
+        <!-- ③ 答え・写真（ウラ面：隠れていてタップで出る正解） -->
+        <div class="recall-form-step step-a">
+          <div class="recall-step-lbl">
+            <span style="color:#047857;">③ 💡 答え・先生の解説 または 📷ノート写真</span>
+            <span class="recall-step-badge badge-back">ウラ面（正解）</span>
+          </div>
+          <textarea id="new-recall-a" style="height:54px;margin:2px 0 4px;background:#ffffff;" placeholder="例：How about eating sushi?（aboutは前置詞だから後ろは~ing！）&#10;※下に答えのノート写真を添付した場合は文字なしでもOK！"></textarea>
+          <div class="photo-attach-row" style="margin:4px 0 0;">
+            <label class="btn-photo-pick" for="new-recall-photo-input">📷 答えのノート・板書写真を撮る／選ぶ</label>
+            <input type="file" id="new-recall-photo-input" accept="image/*" style="display:none;" onchange="handleRecallPhotoSelect(this)">
+            <span id="new-recall-photo-status" style="font-size:0.74rem;color:#0f766e;font-weight:bold;">未添付</span>
+            <button type="button" id="btn-clear-recall-photo" class="hidden" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:3px 7px;font-size:0.72rem;font-weight:bold;cursor:pointer;" onclick="clearPendingRecallPhoto()">✕ 取消</button>
+          </div>
+          <img id="new-recall-photo-preview" class="recall-photo-thumb hidden" alt="プレビュー">
+        </div>
+
+        <button type="button" class="btn-save-custom" style="width:100%;background:#0d9488;margin-top:10px;padding:12px;" onclick="addStudentRecallCard()">
+          ＋ この内容でリコールカードを追加する
         </button>
       </div>
 
       <div class="section-header">
-        <div class="section-title">📚 教わったことストック一覧（タップで答え確認）</div>
-        <button type="button" class="unlock-toggle" style="color:#0f766e;background:#ccfbf1;border-color:#5eead4;" onclick="startRecallQuiz('all')">全問テスト</button>
+        <div class="section-title">📚 リコール帳ストック（タップで答え開閉・仕分け）</div>
+        <button type="button" class="unlock-toggle" style="color:#0f766e;background:#ccfbf1;border-color:#5eead4;" onclick="startRecallQuiz('all')">未完了を全問テスト</button>
+      </div>
+      <div class="recall-status-tabs">
+        <button type="button" class="recall-status-tab active" id="rc-st-active" onclick="filterRecallStatus('ACTIVE')">🔥 復習中 (<span id="rc-cnt-active">0</span>)</button>
+        <button type="button" class="recall-status-tab" id="rc-st-done" onclick="filterRecallStatus('DONE')">✅ 覚えた済 (<span id="rc-cnt-done">0</span>)</button>
+        <button type="button" class="recall-status-tab" id="rc-st-all" onclick="filterRecallStatus('ALL')">すべて (<span id="rc-cnt-all">0</span>)</button>
       </div>
       <div class="subj-filter-row" id="recall-subj-filters">
         <button type="button" class="subj-chip active" onclick="filterRecallSubj('ALL', this)">すべて</button>
@@ -4436,6 +4522,8 @@ let predictionSets = [];  // [ { id, title, subj, date, items:[{q, choices, ans,
 let goalSettings = { school: '', targetTotal: 350, note: '', updatedByTeacher: '' };
 let examRecords = [];     // [ { id, date, type, title, ja, math, soc, sci, en, total, memo } ]
 let recallSubjFilter = 'ALL';
+let recallStatusFilter = 'ACTIVE';
+let editingRecallCardId = '';
 
 function loadTerminalExtra() {
   try {
@@ -4472,7 +4560,7 @@ function switchTerminalMode(modeName) {
 
 function getDueRecallCards() {
   const now = Date.now();
-  return recallCards.filter(c => (c.stage || 0) === 0 || (c.nextDue || 0) <= now);
+  return recallCards.filter(c => !c.done && ((c.stage || 0) === 0 || (c.nextDue || 0) <= now));
 }
 
 function updateTerminalBadges() {
@@ -4588,43 +4676,102 @@ function clearPendingRecallPhoto() {
 
 async function addStudentRecallCard() {
   const subj = document.getElementById('new-recall-subj').value;
+  const titleEl = document.getElementById('new-recall-title');
+  const title = titleEl ? titleEl.value.trim() : '';
   const teacher = document.getElementById('new-recall-teacher').value.trim();
   const q = document.getElementById('new-recall-q').value.trim();
   const a = document.getElementById('new-recall-a').value.trim();
-  const hasPhoto = !!pendingRecallPhotoDataUrl;
+  const existingCard = editingRecallCardId ? recallCards.find(c => c.id === editingRecallCardId) : null;
+  const hasNewPhoto = !!pendingRecallPhotoDataUrl;
+  const keepOldPhoto = !!(existingCard && existingCard.hasPhoto && !hasNewPhoto);
+  const hasPhoto = hasNewPhoto || keepOldPhoto;
+
   if (!q) {
-    alert('「タイトル・問い」を入力してください。');
+    alert('「② ❓ 問題文（テストで聞かれる質問）」を入力してください。\n（例：「お寿司を食べるのはどうですか？」を英語で書くと？）');
+    document.getElementById('new-recall-q').focus();
     return;
   }
   if (!a && !hasPhoto) {
-    alert('「先生の教え・答え」を入力するか、「📷 ノート・板書写真を添付」から写真を1枚選んでください。');
+    alert('「③ 💡 答え・先生の解説」を入力するか、「📷 答えのノート・板書写真」を添付してください。');
+    document.getElementById('new-recall-a').focus();
     return;
   }
-  const d = new Date();
-  const dateStr = `${d.getMonth() + 1}/${d.getDate()}`;
-  const newId = `rc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-  if (hasPhoto) {
-    await saveRecallPhotoBlob(newId, pendingRecallPhotoDataUrl);
+
+  if (existingCard) {
+    existingCard.subj = subj;
+    existingCard.title = title;
+    existingCard.q = q;
+    existingCard.a = a || (hasPhoto ? '（添付したノート・板書写真を確認）' : '');
+    existingCard.hasPhoto = hasPhoto;
+    if (hasNewPhoto) {
+      await saveRecallPhotoBlob(existingCard.id, pendingRecallPhotoDataUrl);
+    }
+    editingRecallCardId = '';
+  } else {
+    const d = new Date();
+    const dateStr = `${d.getMonth() + 1}/${d.getDate()}`;
+    const newId = `rc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    if (hasNewPhoto) {
+      await saveRecallPhotoBlob(newId, pendingRecallPhotoDataUrl);
+    }
+    recallCards.unshift({
+      id: newId,
+      date: dateStr,
+      subj,
+      title,
+      teacher,
+      q,
+      a: a || '（添付したノート・板書写真を確認）',
+      hasPhoto,
+      done: false,
+      stage: 0,
+      nextDue: Date.now(),
+      missCount: 0
+    });
   }
-  recallCards.unshift({
-    id: newId,
-    date: dateStr,
-    subj,
-    teacher,
-    q,
-    a: a || '（添付したノート・板書写真を確認）',
-    hasPhoto,
-    stage: 0,
-    nextDue: Date.now(),
-    missCount: 0
-  });
+
   saveTerminalExtra();
+  if (titleEl) titleEl.value = '';
   document.getElementById('new-recall-q').value = '';
   document.getElementById('new-recall-a').value = '';
+  const saveBtn = document.querySelector('#terminal-panel-recall .btn-save-custom');
+  if (saveBtn) saveBtn.innerText = '＋ この内容でリコールカードを追加する';
   clearPendingRecallPhoto();
   renderRecallView();
   updateTerminalBadges();
-  alert('リコールカードを追加しました！今日の復習からすぐに出題されます。');
+  alert(existingCard ? 'カードの内容を更新しました！' : 'リコールカードを追加しました！下のストック一覧でタップして確認できます。');
+}
+
+async function editRecallCard(cardId) {
+  const c = recallCards.find(x => x.id === cardId);
+  if (!c) return;
+  editingRecallCardId = c.id;
+  document.getElementById('new-recall-subj').value = c.subj || '英語';
+  const titleEl = document.getElementById('new-recall-title');
+  if (titleEl) titleEl.value = c.title || '';
+  document.getElementById('new-recall-q').value = c.q || '';
+  document.getElementById('new-recall-a').value = (c.a === '（添付したノート・板書写真を確認）') ? '' : (c.a || '');
+  clearPendingRecallPhoto();
+  if (c.hasPhoto) {
+    const dataUrl = await getRecallPhotoBlob(c.id);
+    if (dataUrl) {
+      document.getElementById('new-recall-photo-status').innerText = '✅ 保存済の写真あり（変更する場合のみ再選択）';
+      const prev = document.getElementById('new-recall-photo-preview');
+      prev.src = dataUrl;
+      prev.classList.remove('hidden');
+    }
+  }
+  const saveBtn = document.querySelector('#terminal-panel-recall .btn-save-custom');
+  if (saveBtn) saveBtn.innerText = '💾 カードの修正を保存する';
+  document.getElementById('new-recall-q').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function filterRecallStatus(st) {
+  recallStatusFilter = st;
+  document.getElementById('rc-st-active').classList.toggle('active', st === 'ACTIVE');
+  document.getElementById('rc-st-done').classList.toggle('active', st === 'DONE');
+  document.getElementById('rc-st-all').classList.toggle('active', st === 'ALL');
+  renderRecallView();
 }
 
 function filterRecallSubj(subj, btnEl) {
@@ -4635,7 +4782,7 @@ function filterRecallSubj(subj, btnEl) {
 }
 
 function deleteRecallCard(id) {
-  if (!confirm('この授業リコールカードを削除しますか？')) return;
+  if (!confirm('この授業リコールカードを完全に削除しますか？\n（※「覚えた！」ボタンを押せば削除せずに復習から外すこともできます）')) return;
   recallCards = recallCards.filter(c => c.id !== id);
   deleteRecallPhotoBlob(id);
   saveTerminalExtra();
@@ -4643,58 +4790,137 @@ function deleteRecallCard(id) {
   updateTerminalBadges();
 }
 
-async function revealRecallStockAnswer(boxEl, cardId) {
-  const ansText = boxEl.getAttribute('data-ans');
-  const hasPhoto = boxEl.getAttribute('data-photo') === '1';
-  boxEl.className = 'recall-a-box';
-  let html = `<strong>💡 先生の教え：</strong><br>${ansText}`;
-  if (hasPhoto) {
+function setRecallCardStatus(cardId, action) {
+  const c = recallCards.find(x => x.id === cardId);
+  if (!c) return;
+  if (action === 'done') {
+    c.done = true;
+    c.stage = Math.max(c.stage || 0, 3);
+  } else {
+    c.done = false;
+    c.stage = 0;
+    c.nextDue = Date.now();
+  }
+  saveTerminalExtra();
+  renderRecallView();
+  updateTerminalBadges();
+}
+
+async function toggleRecallStockAnswer(wrapEl, cardId) {
+  const isOpen = wrapEl.getAttribute('data-open') === '1';
+  const c = recallCards.find(x => x.id === cardId);
+  if (!c) return;
+
+  if (isOpen) {
+    // もう1回タップしたら答えを閉じる（見えなくする）
+    wrapEl.setAttribute('data-open', '0');
+    wrapEl.innerHTML = `
+      <div class="recall-a-hidden">
+        👀 タップして「答え${c.hasPhoto ? '（📷写真）' : ''}」を表示する
+      </div>
+    `;
+    return;
+  }
+
+  wrapEl.setAttribute('data-open', '1');
+  const ansHtml = (c.a || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+  let photoHtml = '';
+  if (c.hasPhoto) {
     const dataUrl = await getRecallPhotoBlob(cardId);
     if (dataUrl) {
-      html += `<img src="${dataUrl}" class="recall-photo-thumb" alt="ノート写真">`;
+      photoHtml = `<img src="${dataUrl}" class="recall-photo-thumb" alt="ノート写真">`;
     }
   }
-  boxEl.innerHTML = html;
+
+  const isDone = !!c.done;
+  wrapEl.innerHTML = `
+    <div class="recall-a-box" title="タップすると答えを隠せます">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <strong style="color:#047857;">💡 答え・先生の教え：</strong>
+        <span style="font-size:0.68rem;color:#0f766e;background:#ccfbf1;padding:2px 7px;border-radius:10px;font-weight:bold;">🙈 もう一度タップで隠す</span>
+      </div>
+      <div>${ansHtml}</div>
+      ${photoHtml}
+    </div>
+    <div class="recall-stock-actions" onclick="event.stopPropagation()">
+      <button type="button" class="btn-stock-retry ${!isDone ? 'active-state' : ''}" onclick="setRecallCardStatus('${c.id}', 'retry')">
+        🔄 もう1回やる（復習に残す）
+      </button>
+      <button type="button" class="btn-stock-done ${isDone ? 'active-state' : ''}" onclick="setRecallCardStatus('${c.id}', 'done')">
+        ✅ 覚えた！（復習から外す）
+      </button>
+    </div>
+  `;
 }
 
 function renderRecallView() {
   renderTeacherMiniTestsInRecall();
   const due = getDueRecallCards();
-  document.getElementById('recall-due-badge').innerText = `本日 ${due.length}問`;
+  document.getElementById('recall-due-badge').innerText = `要復習 ${due.length}問`;
   const btn = document.getElementById('btn-start-recall-quiz');
   btn.disabled = due.length === 0;
   btn.innerText = due.length > 0
     ? `🔥 今日の授業リコールを開始する（${due.length}問）`
-    : '✅ 本日の授業リコールは完了しています！';
+    : '✅ 今の復習対象はすべてクリアしています！';
 
-  const listEl = document.getElementById('recall-stock-list');
-  const filtered = recallSubjFilter === 'ALL'
+  const subjMatched = recallSubjFilter === 'ALL'
     ? recallCards
     : recallCards.filter(c => c.subj === recallSubjFilter);
 
+  const activeCnt = subjMatched.filter(c => !c.done).length;
+  const doneCnt = subjMatched.filter(c => !!c.done).length;
+  const elAct = document.getElementById('rc-cnt-active');
+  const elDone = document.getElementById('rc-cnt-done');
+  const elAll = document.getElementById('rc-cnt-all');
+  if (elAct) elAct.innerText = activeCnt;
+  if (elDone) elDone.innerText = doneCnt;
+  if (elAll) elAll.innerText = subjMatched.length;
+
+  let filtered = subjMatched;
+  if (recallStatusFilter === 'ACTIVE') filtered = subjMatched.filter(c => !c.done);
+  else if (recallStatusFilter === 'DONE') filtered = subjMatched.filter(c => !!c.done);
+
+  const listEl = document.getElementById('recall-stock-list');
   if (filtered.length === 0) {
-    listEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.82rem;background:#f8fafc;border-radius:12px;">まだ授業リコールカードがありません。上のフォームから追加するか、「🔄 連携・報告」から先生のコードを取り込んでください。</div>';
+    const emptyMsg = recallStatusFilter === 'DONE'
+      ? 'まだ「✅ 覚えた済」にしたカードはありません。カードをタップして答えを確認したあと「✅ 覚えた！」でここに整理できます。'
+      : (recallStatusFilter === 'ACTIVE' && doneCnt > 0
+          ? '🎉 復習中のカードはすべて「覚えた済」になりました！（上の「覚えた済」タブからいつでも見返せます）'
+          : 'まだ授業リコールカードがありません。上のフォームから問題と答えを追加してみよう！');
+    listEl.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.82rem;background:#f8fafc;border-radius:12px;line-height:1.5;">${emptyMsg}</div>`;
     return;
   }
 
   listEl.innerHTML = filtered.map(c => {
-    const lvTag = (c.stage || 0) >= 3 ? `定着Lv.${c.stage}` : `復習Lv.${c.stage || 0}`;
-    const photoBadge = c.hasPhoto ? `<span class="subj-tag" style="background:#fef3c7;color:#92400e;margin-left:3px;">📷写真つき</span>` : '';
+    const isDone = !!c.done;
+    const statusBadge = isDone
+      ? `<span class="status-pill pill-clear">✅ 覚えた済</span>`
+      : `<span class="stage-badge">🔥 復習中 (Lv.${c.stage || 0})</span>`;
+    const titleBadge = c.title
+      ? `<span class="recall-title-pill">🏷 ${c.title.replace(/</g, '&lt;')}</span>`
+      : '';
+    const photoBadge = c.hasPhoto
+      ? `<span class="subj-tag" style="background:#fef3c7;color:#92400e;margin-left:3px;">📷写真つき</span>`
+      : '';
+    const safeQ = (c.q || '').replace(/</g, '&lt;').replace(/\n/g, '<br>');
     return `
-      <div class="recall-card-item">
+      <div class="recall-card-item ${isDone ? 'is-done' : ''}">
         <div class="recall-card-top">
-          <div>
-            <span class="subj-tag">${c.subj}</span>${photoBadge}
-            <span style="font-size:0.72rem;color:var(--muted);margin-left:4px;">${c.date}${c.teacher ? ' ・ ' + c.teacher + '先生' : ''}</span>
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;">
+            <span class="subj-tag">${c.subj}</span>${titleBadge}${photoBadge}
+            <span style="font-size:0.7rem;color:var(--muted);margin-left:4px;">${c.date || ''}</span>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="stage-badge">${lvTag}</span>
-            <button type="button" style="border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.8rem;" onclick="deleteRecallCard('${c.id}')">🗑</button>
+          <div style="display:flex;align-items:center;gap:5px;">
+            ${statusBadge}
+            <button type="button" style="border:1px solid #cbd5e1;background:#ffffff;border-radius:6px;padding:2px 6px;color:#334155;cursor:pointer;font-size:0.72rem;font-weight:bold;" onclick="editRecallCard('${c.id}')" title="問題・答えを編集">✏️</button>
+            <button type="button" style="border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.82rem;" onclick="deleteRecallCard('${c.id}')" title="削除">🗑</button>
           </div>
         </div>
-        <div class="recall-q">Q. ${c.q}</div>
-        <div class="recall-a-hidden" onclick="revealRecallStockAnswer(this, '${c.id}')" data-photo="${c.hasPhoto ? '1' : '0'}" data-ans="${c.a.replace(/"/g, '&quot;').replace(/\n/g, '<br>')}">
-          👀 タップして「先生の教え・答え${c.hasPhoto ? '（📷写真）' : ''}」を確認する
+        <div class="recall-q">❓ ${safeQ}</div>
+        <div data-open="0" onclick="toggleRecallStockAnswer(this, '${c.id}')">
+          <div class="recall-a-hidden">
+            👀 タップして「答え${c.hasPhoto ? '（📷写真）' : ''}」を表示する
+          </div>
         </div>
       </div>
     `;
@@ -4894,8 +5120,17 @@ function renderPredictionView() {
 let tqState = { type: 'recall', items: [], idx: 0, ok: 0, predIdx: -1 };
 
 function startRecallQuiz(scope) {
-  const pool = scope === 'all' ? [...recallCards] : getDueRecallCards();
-  if (pool.length === 0) return;
+  let pool = [];
+  if (scope === 'all') {
+    const activeOnly = recallCards.filter(c => !c.done);
+    pool = activeOnly.length > 0 ? activeOnly : [...recallCards];
+  } else {
+    pool = getDueRecallCards();
+  }
+  if (pool.length === 0) {
+    alert('出題できるリコールカードがありません。');
+    return;
+  }
   tqState = {
     type: 'recall',
     items: pool.sort(() => Math.random() - 0.5),
@@ -4956,24 +5191,27 @@ function renderTerminalQuizQuestion() {
   document.getElementById('tq-progress').innerText = `第 ${tqState.idx + 1} / ${tqState.items.length} 問`;
 
   if (tqState.type === 'recall') {
-    document.getElementById('tq-badge').innerText = `${cur.subj}（Lv.${cur.stage || 0}）`;
-    document.getElementById('tq-sub').innerText = '🧠 先生に教わったポイントを頭の中で思い出そう！';
+    document.getElementById('tq-badge').innerText = cur.title ? `${cur.subj}｜${cur.title}` : `${cur.subj}（Lv.${cur.stage || 0}）`;
+    document.getElementById('tq-sub').innerText = cur.title ? `🏷 単元：${cur.title}` : '🧠 答えを頭の中で思い出そう！';
     document.getElementById('tq-question').innerText = cur.q;
     body.innerHTML = `
       <div class="write-guide-box" id="tq-step1">
-        <div class="write-guide-text">思い出せたら下のボタンを押して答え合わせしよう</div>
-        <button type="button" class="btn-reveal-answer" onclick="revealTerminalRecallQuizAnswer('${cur.id}', ${cur.hasPhoto ? 'true' : 'false'})">👀 先生の教え・答えを見る</button>
+        <div class="write-guide-text">頭の中で答えを言えたら（またはノートに書けたら）答えを開こう！</div>
+        <button type="button" class="btn-reveal-answer" onclick="revealTerminalRecallQuizAnswer('${cur.id}', ${cur.hasPhoto ? 'true' : 'false'})">👀 答え・写真を見る</button>
       </div>
       <div id="tq-step2" class="hidden">
         <div class="revealed-answer-card" style="text-align:left;">
-          <div class="revealed-label">💡 先生の教え・要点</div>
-          <div style="font-size:0.96rem;font-weight:bold;color:#064e3b;line-height:1.5;">${cur.a.replace(/\n/g, '<br>')}</div>
+          <div class="revealed-label">💡 答え・先生の教え</div>
+          <div style="font-size:0.96rem;font-weight:bold;color:#064e3b;line-height:1.5;">${(cur.a || '').replace(/\n/g, '<br>')}</div>
           <div id="tq-photo-slot"></div>
         </div>
-        <div class="self-judge-grid">
-          <button type="button" class="btn-judge-ok" onclick="judgeRecallItem(true)">⭕ 完璧に思い出せた！</button>
-          <button type="button" class="btn-judge-ng" onclick="judgeRecallItem(false)">🤔 怪しい・忘れた</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <button type="button" class="btn-judge-ng" style="font-size:0.86rem;padding:12px 8px;" onclick="judgeRecallItem('retry')">🔄 もう1回やる<br><span style="font-size:0.68rem;font-weight:normal;">(要復習に残す)</span></button>
+          <button type="button" class="btn-judge-ok" style="font-size:0.86rem;padding:12px 8px;" onclick="judgeRecallItem('step')">⭕ 今日はOK！<br><span style="font-size:0.68rem;font-weight:normal;">(数日後にまた確認)</span></button>
         </div>
+        <button type="button" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid #059669;background:#ecfdf5;color:#065f46;font-weight:900;font-size:0.84rem;cursor:pointer;" onclick="judgeRecallItem('done')">
+          👑 完璧に覚えた！（今後の復習から外す）
+        </button>
       </div>
     `;
   } else {
@@ -5028,17 +5266,23 @@ async function revealTerminalRecallQuizAnswer(cardId, hasPhoto) {
   }
 }
 
-function judgeRecallItem(remembered) {
+function judgeRecallItem(decision) {
   const cur = tqState.items[tqState.idx];
   const target = recallCards.find(c => c.id === cur.id);
   const now = Date.now();
   const intervals = [0, 1, 2, 3, 5, 7, 14, 30];
   if (target) {
-    if (remembered) {
+    if (decision === 'done') {
       tqState.ok++;
+      target.done = true;
+      target.stage = Math.max((target.stage || 0) + 1, 3);
+    } else if (decision === 'step' || decision === true) {
+      tqState.ok++;
+      target.done = false;
       target.stage = Math.min((target.stage || 0) + 1, 7);
       target.nextDue = now + intervals[target.stage] * 24 * 60 * 60 * 1000;
     } else {
+      target.done = false;
       target.stage = 0;
       target.missCount = (target.missCount || 0) + 1;
       target.nextDue = now;
@@ -5108,6 +5352,7 @@ function importFromTeacherCode() {
               id: rc.id || `rc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
               date: rc.date || '',
               subj: rc.subj || '英語',
+              title: rc.title || '',
               teacher: rc.teacher || '',
               q: rc.q,
               a: rc.a,
@@ -5183,7 +5428,7 @@ function copyUnifiedTerminalReport() {
   if (idx !== -1) {
     const prefixText = baseReport.slice(0, idx);
     const obj = JSON.parse(baseReport.slice(idx + marker.length));
-    const recMastered = recallCards.filter(c => (c.stage || 0) >= 1).length;
+    const recMastered = recallCards.filter(c => c.done || (c.stage || 0) >= 1).length;
     obj.rc = {
       total: recallCards.length,
       mastered: recMastered,
