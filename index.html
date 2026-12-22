@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>プレインズ 学習ターミナル v6.2｜学楽塾ブレインズ 蒲生校</title>
+  <title>プレインズ 学習ターミナル v7.0｜学楽塾ブレインズ 蒲生校</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -654,16 +654,16 @@
     .delta-down { background: #fee2e2; color: #991b1b; }
     .delta-same { background: #f1f5f9; color: #475569; }
 
-    /* 生徒情報ターミナル 大モード切り替えバー */
+    /* 生徒情報ターミナル 大モード切り替えバー（5タブ：英単語/リコール/学習マップ/テスト目標/連携報告） */
     .terminal-mode-bar {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      padding: 5px; border-radius: 14px; margin-bottom: 14px;
+      padding: 4px; border-radius: 14px; margin-bottom: 14px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
     }
     .tmode-btn {
-      padding: 8px 2px; border: none; border-radius: 10px;
-      background: transparent; color: #94a3b8; font-weight: bold; font-size: 0.72rem;
+      padding: 7px 1px; border: none; border-radius: 10px;
+      background: transparent; color: #94a3b8; font-weight: bold; font-size: 0.65rem;
       cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
       position: relative; transition: 0.18s; line-height: 1.15; white-space: nowrap;
     }
@@ -822,6 +822,97 @@
     .btn-stock-done.active-state {
       background: #10b981; color: #ffffff;
     }
+
+    /* ================= 学習範囲ヒートマップ（7段階Lv × リコール積み上げ分離表示） ================= */
+    .tmap-lv-0  { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
+    .tmap-lv-1a { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .tmap-lv-1b { background: #ffedd5; border-color: #f97316; color: #9a3412; }
+    .tmap-lv-2  { background: #fef9c3; border-color: #eab308; color: #854d0e; }
+    .tmap-lv-3  { background: #ecfccb; border-color: #84cc16; color: #3f6212; }
+    .tmap-lv-4  { background: #e0f2fe; border-color: #0ea5e9; color: #075985; }
+    .tmap-lv-5  { background: #dcfce7; border-color: #10b981; color: #065f46; }
+
+    .tmap-hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 100%);
+      color: #ffffff; border-radius: 14px; padding: 14px 15px; margin-bottom: 12px;
+      box-shadow: 0 6px 15px -3px rgba(30, 27, 75, 0.28);
+    }
+    .tmap-hero h2 {
+      margin: 0 0 5px; font-size: 1.02rem; color: #fde68a;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .tmap-hero p { margin: 0; font-size: 0.75rem; line-height: 1.45; color: #e0e7ff; }
+    .tmap-ver-pill {
+      font-size: 0.65rem; background: rgba(255,255,255,0.18); color: #ffffff;
+      padding: 2px 8px; border-radius: 99px; font-weight: bold;
+    }
+    .tmap-sum-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .tmap-sum-card {
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 9px;
+    }
+    .tmap-sum-card.accent { background: #f0fdfa; border-color: #5eead4; }
+    .tmap-sum-lbl { font-size: 0.68rem; font-weight: 800; color: var(--muted); }
+    .tmap-sum-val { font-size: 0.96rem; font-weight: 900; color: #1e1b4b; margin: 2px 0; }
+    .tmap-legend {
+      display: flex; flex-wrap: wrap; gap: 4px; padding: 7px 8px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 10px; font-size: 0.66rem; font-weight: 800;
+    }
+    .tmap-legend-chip {
+      padding: 2px 6px; border-radius: 5px; border: 1.5px solid;
+    }
+    .tmap-unit-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    @media (min-width: 520px) {
+      .tmap-unit-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .tmap-tile {
+      border: 2px solid; border-radius: 11px; padding: 8px 9px;
+      cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
+      display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 92px; position: relative;
+    }
+    .tmap-tile:active { transform: scale(0.98); }
+    .tmap-tile.has-rc-stack {
+      box-shadow: inset 4px 0 0 #0d9488, 0 2px 6px rgba(13, 148, 136, 0.12);
+    }
+    .tmap-tile.prereq-warn {
+      box-shadow: 0 0 0 2.5px rgba(239, 68, 68, 0.4);
+    }
+    .tmap-tile-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 3px;
+      font-size: 0.63rem; font-weight: 900; margin-bottom: 3px;
+    }
+    .tmap-exam-tag {
+      padding: 1px 4px; border-radius: 4px; font-size: 0.6rem;
+      background: rgba(255,255,255,0.78); border: 1px solid rgba(0,0,0,0.12);
+    }
+    .tmap-tile-title {
+      font-size: 0.75rem; font-weight: 900; line-height: 1.32; margin-bottom: 6px;
+      color: #0f172a;
+    }
+    .tmap-tile-btm {
+      display: flex; justify-content: space-between; align-items: center; gap: 3px; flex-wrap: wrap;
+      font-size: 0.63rem; font-weight: 900;
+    }
+    .tmap-rc-done-chip {
+      background: #0d9488; color: #ffffff; padding: 1px 6px; border-radius: 99px;
+      font-size: 0.62rem; font-weight: 900; white-space: nowrap;
+    }
+    .tmap-rc-act-chip {
+      background: #fef3c7; color: #b45309; border: 1px solid #f59e0b;
+      padding: 1px 5px; border-radius: 99px; font-size: 0.6rem; font-weight: 900; white-space: nowrap;
+    }
+    .recall-grad-banner {
+      background: linear-gradient(90deg, #f0fdfa 0%, #ccfbf1 100%);
+      border: 1.5px solid #5eead4; border-radius: 12px; padding: 10px 12px;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .recall-grad-banner:active { transform: scale(0.99); }
   </style>
 </head>
 <body>
@@ -831,20 +922,24 @@
   <div id="home-screen">
     <div class="header-wrap">
       <div class="school-tag">学楽塾ブレインズ 蒲生校 生徒情報ターミナル</div>
-      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v6.2</span></h1>
+      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.0</span></h1>
     </div>
 
-    <!-- 大モード切り替えバー（英単語 / 授業リコール / テスト・目標 / 連携・報告） -->
+    <!-- 大モード切り替えバー（英単語 / リコール / 学習マップ / テスト・目標 / 連携・報告） -->
     <div class="terminal-mode-bar">
       <button type="button" class="tmode-btn active" id="tmode-btn-vocab" onclick="switchTerminalMode('vocab')">
         <span class="tmode-ico">📖</span><span>英単語</span>
       </button>
       <button type="button" class="tmode-btn" id="tmode-btn-recall" onclick="switchTerminalMode('recall')">
-        <span class="tmode-ico">🧠</span><span>授業リコール</span>
+        <span class="tmode-ico">🧠</span><span>リコール</span>
         <span class="tmode-dot hidden" id="badge-due-recall">0</span>
       </button>
+      <button type="button" class="tmode-btn" id="tmode-btn-map" onclick="switchTerminalMode('map')">
+        <span class="tmode-ico">🗺️</span><span>学習マップ</span>
+        <span class="tmode-dot hidden" id="badge-map-stack" style="background:#0d9488;">0</span>
+      </button>
       <button type="button" class="tmode-btn" id="tmode-btn-pred" onclick="switchTerminalMode('pred')">
-        <span class="tmode-ico">📊</span><span>テスト・目標</span>
+        <span class="tmode-ico">📊</span><span>テスト目標</span>
         <span class="tmode-dot hidden" id="badge-new-pred">0</span>
       </button>
       <button type="button" class="tmode-btn" id="tmode-btn-sync" onclick="switchTerminalMode('sync')">
@@ -1236,22 +1331,25 @@
           <strong>「②問題（オモテ面）」</strong>がテストで聞かれ、<strong>「③答え・写真（ウラ面）」</strong>がタップで開く正解になります！
         </div>
 
-        <!-- ① 科目・単元タイトル -->
+        <!-- ① 科目・学習マップ単元リンク -->
         <div class="recall-form-step">
           <div class="recall-step-lbl">
-            <span>① 教科・単元タイトル（整理用ラベル）</span>
-            <span style="font-size:0.66rem;color:var(--muted);">テスト時は上のタグに表示</span>
+            <span>① 教科・学習マップ単元（覚えた後にマップへ蓄積）</span>
+            <span style="font-size:0.65rem;color:#0f766e;font-weight:bold;">🗺️マップ連動</span>
           </div>
-          <div style="display:grid;grid-template-columns:0.9fr 1.5fr;gap:6px;">
-            <select id="new-recall-subj" class="report-input" style="border-color:#cbd5e1;padding:7px 8px;">
+          <div style="display:grid;grid-template-columns:0.85fr 1.65fr;gap:6px;margin-bottom:6px;">
+            <select id="new-recall-subj" class="report-input" style="border-color:#cbd5e1;padding:7px 8px;" onchange="populateRecallUnitSelect()">
               <option value="英語">英語</option>
               <option value="数学">数学</option>
               <option value="国語">国語</option>
               <option value="理科">理科</option>
               <option value="社会">社会</option>
             </select>
-            <input type="text" id="new-recall-title" style="margin:0;padding:7px 9px;" placeholder="単元タイトル（例：動名詞 / 一次関数）">
+            <select id="new-recall-unit" class="report-input" style="border-color:#cbd5e1;padding:7px 8px;font-size:0.78rem;" onchange="onRecallUnitPick()">
+              <option value="">-- 🗺️ 単元を選ぶ（任意） --</option>
+            </select>
           </div>
+          <input type="text" id="new-recall-title" style="margin:0;padding:7px 9px;" placeholder="単元メモ・小見出し（空欄なら選んだ単元名が自動設定されます）">
           <input type="hidden" id="new-recall-teacher" value="">
         </div>
 
@@ -1285,14 +1383,18 @@
         </button>
       </div>
 
-      <div class="section-header">
-        <div class="section-title">📚 リコール帳ストック（タップで答え開閉・仕分け）</div>
-        <button type="button" class="unlock-toggle" style="color:#0f766e;background:#ccfbf1;border-color:#5eead4;" onclick="startRecallQuiz('all')">未完了を全問テスト</button>
+      <!-- 覚えた済カードはここから卒業して学習マップへ積み上がる案内バナー -->
+      <div class="recall-grad-banner" onclick="switchTerminalMode('map')">
+        <div style="font-size:0.78rem;color:#115e59;line-height:1.4;">
+          🏆 覚えた済の積み上げ：<strong style="font-size:0.95rem;color:#0f766e;" id="rc-graduated-count">0問</strong><br>
+          <span style="font-size:0.69rem;color:#0f766e;">※「覚えた！」にした問題はここから卒業し、🗺️学習マップの単元に蓄積されます</span>
+        </div>
+        <span style="font-size:0.74rem;font-weight:900;color:#0f766e;background:#ffffff;padding:6px 10px;border-radius:8px;border:1px solid #5eead4;white-space:nowrap;">🗺️ マップで見る →</span>
       </div>
-      <div class="recall-status-tabs">
-        <button type="button" class="recall-status-tab active" id="rc-st-active" onclick="filterRecallStatus('ACTIVE')">🔥 復習中 (<span id="rc-cnt-active">0</span>)</button>
-        <button type="button" class="recall-status-tab" id="rc-st-done" onclick="filterRecallStatus('DONE')">✅ 覚えた済 (<span id="rc-cnt-done">0</span>)</button>
-        <button type="button" class="recall-status-tab" id="rc-st-all" onclick="filterRecallStatus('ALL')">すべて (<span id="rc-cnt-all">0</span>)</button>
+
+      <div class="section-header">
+        <div class="section-title">🔥 いま復習中のリコール帳（<span id="rc-cnt-active">0</span>問）</div>
+        <button type="button" class="unlock-toggle" style="color:#0f766e;background:#ccfbf1;border-color:#5eead4;" onclick="startRecallQuiz('all')">復習中を全問テスト</button>
       </div>
       <div class="subj-filter-row" id="recall-subj-filters">
         <button type="button" class="subj-chip active" onclick="filterRecallSubj('ALL', this)">すべて</button>
@@ -1303,6 +1405,86 @@
         <button type="button" class="subj-chip" onclick="filterRecallSubj('社会', this)">社会</button>
       </div>
       <div id="recall-stock-list"></div>
+    </div>
+
+    <!-- ②-B 🗺️ 全単元 学習範囲ヒートマップ（5階層テストLv × リコール積み上げ統合画面） -->
+    <div id="terminal-panel-map" class="hidden">
+      <div class="tmap-hero">
+        <h2>
+          <span>🗺️ 学習範囲ヒートマップ</span>
+          <span class="tmap-ver-pill" id="tmap-ver-badge">マップ定義 v1.0</span>
+        </h2>
+        <p>
+          <strong>■ タイルの色（Lv.0〜Lv.5）</strong>：5階層テストの結果で上がる単元習熟度<br>
+          <strong>■ 「🧠定着 ◯」バッジ</strong>：授業リコールで「覚えた！」にして積み上げた知識ストック（タイルをタップすると問題・答えを見返せます）
+        </p>
+      </div>
+
+      <!-- 教科別サマリー＆リコール総積み上げ -->
+      <div class="tmap-sum-grid" id="tmap-summary-grid"></div>
+
+      <!-- 7段階レベル凡例（5階層テスト基準） -->
+      <div class="tmap-legend">
+        <span class="tmap-legend-chip tmap-lv-0">Lv.0 未学習</span>
+        <span class="tmap-legend-chip tmap-lv-1a">Lv.1a 前提エラー</span>
+        <span class="tmap-legend-chip tmap-lv-1b">Lv.1b 用語エラー</span>
+        <span class="tmap-legend-chip tmap-lv-2">Lv.2 知識のみ</span>
+        <span class="tmap-legend-chip tmap-lv-3">Lv.3 誘導OK</span>
+        <span class="tmap-legend-chip tmap-lv-4">Lv.4 自力再現OK</span>
+        <span class="tmap-legend-chip tmap-lv-5">Lv.5 完全習得</span>
+      </div>
+
+      <!-- 教科フィルタ -->
+      <div class="subj-filter-row" id="tmap-subj-filters" style="margin-bottom:6px;">
+        <button type="button" class="subj-chip active" onclick="setTmapSubj('ALL', this)">全教科</button>
+        <button type="button" class="subj-chip" onclick="setTmapSubj('数学', this)">数学</button>
+        <button type="button" class="subj-chip" onclick="setTmapSubj('英語', this)">英語</button>
+        <button type="button" class="subj-chip" onclick="setTmapSubj('国語', this)">国語</button>
+        <button type="button" class="subj-chip" onclick="setTmapSubj('理科', this)">理科</button>
+        <button type="button" class="subj-chip" onclick="setTmapSubj('社会', this)">社会</button>
+      </div>
+
+      <!-- 学年＆リコール絞り込みフィルタ -->
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="display:flex;gap:4px;flex-wrap:wrap;" id="tmap-grade-filters">
+          <button type="button" class="subj-chip active" style="padding:4px 9px;font-size:0.7rem;" onclick="setTmapGrade('ALL', this)">全学年</button>
+          <button type="button" class="subj-chip" style="padding:4px 9px;font-size:0.7rem;" onclick="setTmapGrade('中1', this)">中1</button>
+          <button type="button" class="subj-chip" style="padding:4px 9px;font-size:0.7rem;" onclick="setTmapGrade('中2', this)">中2</button>
+          <button type="button" class="subj-chip" style="padding:4px 9px;font-size:0.7rem;" onclick="setTmapGrade('中3', this)">中3</button>
+        </div>
+        <label style="font-size:0.72rem;font-weight:bold;color:#0f766e;display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="tmap-only-recall-chk" onchange="renderTerminalMapView()"> 🧠リコール蓄積ありのみ
+        </label>
+      </div>
+
+      <!-- 単元ヒートマップタイル一覧 -->
+      <div class="tmap-unit-grid" id="tmap-unit-grid"></div>
+
+      <!-- 単元未設定・旧単元IDのリコールストック保護枠（マップ更新時も絶対に消えない安全設計） -->
+      <div id="tmap-unlinked-wrap" class="backup-box hidden" style="background:#f8fafc;border-color:#cbd5e1;">
+        <div class="section-title" style="font-size:0.86rem;color:#334155;margin-bottom:4px;">🗂 単元未設定・その他のリコール積み上げ（<span id="tmap-unlinked-cnt">0</span>問）</div>
+        <div style="font-size:0.73rem;color:var(--muted);margin-bottom:8px;line-height:1.4;">
+          単元を選ばずに作成したカードや、マップ改訂前の単元カードもすべてここに保護されます。下から単元を選んでマップのタイルへ移動できます。
+        </div>
+        <div id="tmap-unlinked-list"></div>
+      </div>
+
+      <!-- 学習範囲マップのバージョン管理・定義アップデート（将来のマップ改訂対応） -->
+      <details class="backup-box" style="background:#f8fafc;border-color:#cbd5e1;padding:10px 12px;">
+        <summary style="font-size:0.78rem;font-weight:bold;color:#475569;cursor:pointer;">
+          ⚙️ 学習範囲マップのバージョン確認・定義データ更新（マップ改訂用）
+        </summary>
+        <div style="margin-top:8px;font-size:0.74rem;color:var(--muted);line-height:1.45;">
+          現在のマップ定義：<strong id="tmap-def-info" style="color:var(--text);">標準内蔵マップ v1.0（全110単元）</strong><br>
+          将来マップの単元構成がバージョンアップした際は、アプリの更新（新HTMLへの差し替え）または先生からのマップ更新コード（<code>BRAINS_MAP_DEF:...</code>）で、<strong>これまでの習熟度Lvや覚えたリコールを一切消さずに</strong>新しいマップへ自動移行できます。
+        </div>
+        <textarea id="tmap-custom-def-input" style="height:68px;font-size:0.74rem;margin-top:6px;" placeholder="先生からマップ更新用データ（BRAINS_MAP_DEF:... または単元JSON配列）を受け取った場合はここに貼り付け"></textarea>
+        <div class="backup-btns">
+          <button type="button" class="btn-sub" style="font-size:0.75rem;padding:7px;" onclick="applyCustomMapDefFromInput()">マップ定義を更新</button>
+          <button type="button" class="btn-sub" style="font-size:0.75rem;padding:7px;" onclick="exportActiveMapDef()">現在の定義を書き出す</button>
+          <button type="button" class="btn-sub hidden" id="btn-reset-map-def" style="font-size:0.75rem;padding:7px;color:#b91c1c;border-color:#fecaca;" onclick="resetCustomMapDef()">内蔵標準に戻す</button>
+        </div>
+      </details>
     </div>
 
     <!-- ③ 📊 テスト成績・目標管理（予想問題大会 全5回・定期テスト・北辰の振り返り） -->
@@ -1367,7 +1549,7 @@
       <div class="backup-box" style="background:#eef2ff;border-color:#c7d2fe;">
         <div class="section-title" style="color:#3730a3;">📥 先生から送られたデータを取り込む</div>
         <div style="font-size:0.78rem;color:#4338ca;margin-top:4px;line-height:1.45;">
-          LINEで先生から届いた<strong>「授業リコール」「予想問題」「データ復元コード」</strong>をそのまま貼り付けてボタンを押してください（今の学習記録は消えずに合体します）。
+          LINEや診断アプリから出力された<strong>「授業リコール」「5階層テスト結果（学習マップLv）」「予想問題」「データ復元コード」</strong>をそのまま貼り付けてボタンを押してください（今の学習記録は消えずに合体します）。
         </div>
         <textarea id="terminal-inbox-textarea" style="height:105px;" placeholder="ここに先生からLINEで届いたコードを貼り付けてください..."></textarea>
         <button type="button" class="btn-primary" style="margin-top:4px;" onclick="importFromTeacherCode()">
@@ -1406,6 +1588,20 @@
       <div class="word" id="tq-question" style="font-size:1.15rem;-webkit-line-clamp:6;line-height:1.45;"></div>
     </div>
     <div id="tq-body"></div>
+  </div>
+
+  <!-- 🗺️ 学習マップ 単元詳細＆積み上げリコール確認モーダル -->
+  <div id="tmap-unit-modal" class="modal-overlay hidden" onclick="if(event.target===this) closeTmapUnitModal()">
+    <div class="modal-box" style="max-width:520px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
+        <div>
+          <div id="tmap-modal-meta" style="font-size:0.72rem;font-weight:900;color:var(--primary);"></div>
+          <div id="tmap-modal-title" style="font-size:1rem;font-weight:900;color:#1e1b4b;margin-top:2px;"></div>
+        </div>
+        <button type="button" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:5px 10px;font-weight:bold;font-size:0.76rem;cursor:pointer;white-space:nowrap;" onclick="closeTmapUnitModal()">✕ 閉じる</button>
+      </div>
+      <div id="tmap-modal-body"></div>
+    </div>
   </div>
 
   <!-- 称号カスタマイズモーダル（単語2〜3個組み合わせ＋お尻絵文字） -->
@@ -4085,6 +4281,10 @@ function importProgress() {
       if (parsed.t) customTitleParts = { ...customTitleParts, ...parsed.t };
       if (parsed.p) studentProfile = { ...studentProfile, ...parsed.p };
       if (parsed.y) dailyStudySec = { ...parsed.y };
+      if (parsed.um && typeof parsed.um === 'object') {
+        unitMapState.levels = { ...(unitMapState.levels || {}), ...parsed.um };
+        saveTerminalExtra();
+      }
     } else if (parsed.srsData) {
       srsData = parsed.srsData;
       stageMeta = parsed.stageMeta || {};
@@ -4283,6 +4483,7 @@ function unpackSrsEntries(packedStr) {
 function buildCompactBackupObj(maxSrs = 9999) {
   return {
     v: 25,
+    um: (unitMapState && unitMapState.levels && Object.keys(unitMapState.levels).length > 0) ? unitMapState.levels : undefined,
     s: packSrsEntries(maxSrs),
     m: stageMeta,
     f: formatStats,
@@ -4616,13 +4817,138 @@ BRAINS_TRIAL:${JSON.stringify(trialPayload)}`;
 
 // ================= 生徒情報ターミナル（授業リコール ＆ 予想問題演習） =================
 const TERMINAL_EXTRA_KEY = 'brains_gamou_student_terminal_v1';
-let recallCards = [];     // [ { id, date, subj, teacher, q, a, stage, nextDue, missCount } ]
+
+// ================= 学習範囲マップ内蔵マスター定義（将来のバージョンアップ対応設計） =================
+const BUILT_IN_MAP_VERSION = '1.0';
+// 将来単元IDが統合・変更された場合に旧ID→新IDへ自動引き継ぎするためのエイリアス辞書
+const BUILT_IN_ID_ALIASES = {};
+const BUILT_IN_CURRICULUM_MASTER = [{"id": "M-1-01", "subject": "数学", "grade": "中1", "term": "1学期", "title": "正負の数（概念・大小・加法減法）", "exam_type": "必須", "prerequisites": ["小学算数"], "check_criteria": "符号の意味を数直線で説明でき、かっこを外す計算のルールを言語化できる"}, {"id": "M-1-02", "subject": "数学", "grade": "中1", "term": "1学期", "title": "正負の数（乗法除法・四則混合・累乗）", "exam_type": "必須", "prerequisites": ["M-1-01"], "check_criteria": "累乗の指数がどこにかかるか（-3^2と(-3)^2の違い）を区別し、計算順序を守れる"}, {"id": "M-1-03", "subject": "数学", "grade": "中1", "term": "1学期", "title": "文字と式（数量の表し方・代入）", "exam_type": "必須", "prerequisites": ["M-1-02"], "check_criteria": "割合や速さ・時間・道のりの関係を、具体的な数字に置き換えてから文字式に翻訳できる"}, {"id": "M-1-04", "subject": "数学", "grade": "中1", "term": "1学期", "title": "文字と式（1次式の計算・等式と不等式）", "exam_type": "必須", "prerequisites": ["M-1-03"], "check_criteria": "計算（通分する）と方程式（分母を払う）を混同せず、数量の大小関係を等号・不等号で表せる"}, {"id": "M-1-05", "subject": "数学", "grade": "中1", "term": "2学期", "title": "一次方程式（計算・比例式）", "exam_type": "必須", "prerequisites": ["M-1-04"], "check_criteria": "移項すると符号が変わる理由を等式の性質で説明でき、分数・小数を含む式を正確に解ける"}, {"id": "M-1-06", "subject": "数学", "grade": "中1", "term": "2学期", "title": "一次方程式（文章題・利用）", "exam_type": "必須", "prerequisites": ["M-1-03", "M-1-05"], "check_criteria": "問題文から何と何が等しいか（イコールの関係）を日本語で抜き出し、xを定義して立式できる"}, {"id": "M-1-07", "subject": "数学", "grade": "中1", "term": "2学期", "title": "比例と反比例（式・表・グラフ）", "exam_type": "必須", "prerequisites": ["M-1-03", "M-1-05"], "check_criteria": "yはxに比例/反比例するを見た瞬間に基本式を書き出し、座標から比例定数を求められる"}, {"id": "M-1-08", "subject": "数学", "grade": "中1", "term": "3学期", "title": "平面図形（移動・基本の作図・おうぎ形）", "exam_type": "必須", "prerequisites": ["小学算数"], "check_criteria": "垂直二等分線・角の二等分線の意味を理解して作図でき、おうぎ形の弧・面積を公式で出せる"}, {"id": "M-1-09", "subject": "数学", "grade": "中1", "term": "3学期", "title": "空間図形（位置関係・立体の体積と表面積）", "exam_type": "必須", "prerequisites": ["M-1-08"], "check_criteria": "ねじれの位置を論理的に消去法で探せ、展開図を頭の中で組み立てて側面積・表面積を計算できる"}, {"id": "M-1-10", "subject": "数学", "grade": "中1", "term": "3学期", "title": "データの活用（度数分布・相対度数・累積度数）", "exam_type": "必須", "prerequisites": ["小学算数"], "check_criteria": "相対度数＝その階級の度数÷合計の意味を理解し、総数が異なる2つの集団を比較できる"}, {"id": "M-2-01", "subject": "数学", "grade": "中2", "term": "1学期", "title": "式の計算（単項式・多項式・等式変形）", "exam_type": "必須", "prerequisites": ["M-1-04", "M-1-05"], "check_criteria": "分数のひき算の分子の符号ミスを防ぎ、目的に応じてy=やh=の形へ等式変形できる"}, {"id": "M-2-02", "subject": "数学", "grade": "中2", "term": "1学期", "title": "文字式の利用（偶数奇数の説明・図形）", "exam_type": "応用", "prerequisites": ["M-2-01"], "check_criteria": "連続する3つの整数などを文字で設定し、結論の形に変形して説明できる"}, {"id": "M-2-03", "subject": "数学", "grade": "中2", "term": "1〜2学期", "title": "連立方程式（加減法・代入法・文章題）", "exam_type": "必須", "prerequisites": ["M-1-06", "M-2-01"], "check_criteria": "文章中の2つの等しい関係を見つけ、割合や速さを2元1次方程式に翻訳できる"}, {"id": "M-2-04", "subject": "数学", "grade": "中2", "term": "2学期", "title": "一次関数（式・グラフ・変域）", "exam_type": "必須", "prerequisites": ["M-1-07", "M-2-03"], "check_criteria": "変化の割合＝傾きであることを理解し、グラフの図形と変域を正確に処理できる"}, {"id": "M-2-05", "subject": "数学", "grade": "中2", "term": "2学期", "title": "一次関数（交点・動点・ダイヤグラム利用）", "exam_type": "応用", "prerequisites": ["M-2-03", "M-2-04"], "check_criteria": "グラフの交点＝連立方程式の解と結びつけ、動点や速さのグラフから2点の座標を読み取って式を出せる"}, {"id": "M-2-06", "subject": "数学", "grade": "中2", "term": "2学期", "title": "平行線と角・多角形の角", "exam_type": "必須", "prerequisites": ["M-1-08"], "check_criteria": "錯角・同位角・三角形の外角の性質を使い、補助線を引いて複雑な角度を求められる"}, {"id": "M-2-07", "subject": "数学", "grade": "中2", "term": "2学期", "title": "合同と証明（三角形の合同条件）", "exam_type": "必須", "prerequisites": ["M-2-06"], "check_criteria": "仮定と結論を区別し、図に等しい辺・角の印を書き込んでから合同条件を選択・記述できる"}, {"id": "M-2-08", "subject": "数学", "grade": "中2", "term": "3学期", "title": "三角形と四角形（二等辺・直角三角形・平行四辺形）", "exam_type": "応用", "prerequisites": ["M-2-07"], "check_criteria": "定義と定理を区別し、直角三角形の合同や平行四辺形の性質を使った証明が書ける"}, {"id": "M-2-09", "subject": "数学", "grade": "中2", "term": "3学期", "title": "確率と箱ひげ図（四分位範囲）", "exam_type": "必須", "prerequisites": ["M-1-10"], "check_criteria": "樹形図・表を漏れなく書き出せ、箱ひげ図から最小値・四分位数・中央値・データの散らばりを読み取れる"}, {"id": "M-3-01", "subject": "数学", "grade": "中3", "term": "1学期", "title": "多項式の展開と因数分解", "exam_type": "必須", "prerequisites": ["M-2-01"], "check_criteria": "乗法公式の4パターンを使い分け、共通因数のくくり出しを最優先して因数分解できる"}, {"id": "M-3-02", "subject": "数学", "grade": "中3", "term": "1学期", "title": "式の計算の利用（整数・図形の証明・工夫）", "exam_type": "応用", "prerequisites": ["M-2-02", "M-3-01"], "check_criteria": "道の面積の証明や、展開・因数分解を利用した数値計算の工夫を自力で再現できる"}, {"id": "M-3-03", "subject": "数学", "grade": "中3", "term": "1学期", "title": "平方根（性質・大小・計算・有理化）", "exam_type": "必須", "prerequisites": ["M-3-01"], "check_criteria": "平方根の定義を理解し、a√bの変形・有理化・乗法公式を使った計算ができる"}, {"id": "M-3-04", "subject": "数学", "grade": "中3", "term": "2学期", "title": "二次方程式（解法・解の公式・文章題）", "exam_type": "必須", "prerequisites": ["M-3-01", "M-3-03"], "check_criteria": "因数分解→平方根→解の公式の優先順位で解法を選び、文章題の解の吟味ができる"}, {"id": "M-3-05", "subject": "数学", "grade": "中3", "term": "2学期", "title": "関数y=ax^2（式・グラフ・変化の割合・変域）", "exam_type": "必須", "prerequisites": ["M-2-04", "M-3-04"], "check_criteria": "0をまたぐ変域の最大・最小値をグラフで判断でき、変化の割合の公式の意味と使い方を理解している"}, {"id": "M-3-06", "subject": "数学", "grade": "中3", "term": "2学期", "title": "関数と図形の融合・放物線と直線", "exam_type": "選択", "prerequisites": ["M-2-05", "M-3-05"], "check_criteria": "座標を文字(t, at^2)で置き、三角形の面積二等分や等積変形を方程式に落とし込める"}, {"id": "M-3-07", "subject": "数学", "grade": "中3", "term": "2〜3学期", "title": "相似な図形（相似条件・証明・平行線と線分の比）", "exam_type": "必須", "prerequisites": ["M-2-07", "M-2-08"], "check_criteria": "ピラミッド型・砂時計型・角の二等分線の比を見抜き、相似の証明を自力で組み立てられる"}, {"id": "M-3-08", "subject": "数学", "grade": "中3", "term": "2〜3学期", "title": "相似な図形の計量（面積比・体積比）", "exam_type": "応用", "prerequisites": ["M-1-09", "M-3-07"], "check_criteria": "相似比m:nから面積比m^2:n^2・体積比m^3:n^3を導き、高さが等しい三角形の面積比と使い分けられる"}, {"id": "M-3-09", "subject": "数学", "grade": "中3", "term": "3学期", "title": "円周角の定理と円にまつわる証明", "exam_type": "必須", "prerequisites": ["M-2-06", "M-3-07"], "check_criteria": "同じ弧に対する円周角・中心角・直径の円周角（90度）を見抜き、相似と組み合わせて長さを出せる"}, {"id": "M-3-10", "subject": "数学", "grade": "中3", "term": "3学期", "title": "三平方の定理（平面・空間図形への応用）", "exam_type": "選択", "prerequisites": ["M-1-09", "M-3-03"], "check_criteria": "特別な直角三角形を使いこなし、空間図形の対角線・高さ・最短距離（展開図）を求められる"}, {"id": "M-3-11", "subject": "数学", "grade": "中3", "term": "3学期", "title": "標本調査と入試横断テーマ（規則性・整数）", "exam_type": "応用", "prerequisites": ["M-1-10", "M-2-03"], "check_criteria": "母集団と標本の比から全体の数量を推定でき、規則性問題を文字式・関数で一般化できる"}, {"id": "E-1-01", "subject": "英語", "grade": "中1", "term": "1学期", "title": "be動詞の文（肯定・否定・疑問・指示代名詞）", "exam_type": "必須", "prerequisites": ["小学校英語"], "check_criteria": "主語によってam/is/areを使い分け、疑問文・否定文の語順ルールを説明できる"}, {"id": "E-1-02", "subject": "英語", "grade": "中1", "term": "1学期", "title": "一般動詞の文（1・2人称・複数主語）", "exam_type": "必須", "prerequisites": ["E-1-01"], "check_criteria": "be動詞と一般動詞を1つの文に同時に使わない大原則を理解し、do/don'tを使って文を作れる"}, {"id": "E-1-03", "subject": "英語", "grade": "中1", "term": "1学期", "title": "名詞の複数形・人称代名詞・命令文", "exam_type": "必須", "prerequisites": ["E-1-01", "E-1-02"], "check_criteria": "複数形の変化、人称代名詞の格変化（主格・所有格・目的格・独立所有格）を区別して使える"}, {"id": "E-1-04", "subject": "英語", "grade": "中1", "term": "2学期", "title": "三単現のs（肯定・否定・疑問）", "exam_type": "必須", "prerequisites": ["E-1-02", "E-1-03"], "check_criteria": "主語が3人称・単数・現在形である3条件を確認し、疑問文・否定文で動詞が原形に戻ることを再現できる"}, {"id": "E-1-05", "subject": "英語", "grade": "中1", "term": "2学期", "title": "疑問詞の文（What/Who/Where/When/How等）", "exam_type": "必須", "prerequisites": ["E-1-01", "E-1-04"], "check_criteria": "疑問詞＋疑問文の語順の型を理解し、疑問詞自体が主語になるパターンと区別できる"}, {"id": "E-1-06", "subject": "英語", "grade": "中1", "term": "2学期", "title": "現在進行形・助動詞canの文", "exam_type": "必須", "prerequisites": ["E-1-01", "E-1-02"], "check_criteria": "進行形（be+ing）と習慣（現在形）の意味の違いを説明でき、canの後ろは必ず動詞の原形にできる"}, {"id": "E-1-07", "subject": "英語", "grade": "中1", "term": "3学期", "title": "一般動詞の過去形（規則・不規則動詞）", "exam_type": "必須", "prerequisites": ["E-1-02", "E-1-04"], "check_criteria": "過去の時を表す語句に反応し、didを使った疑問・否定文で動詞を原形に戻せる"}, {"id": "E-1-08", "subject": "英語", "grade": "中1", "term": "3学期", "title": "be動詞の過去形・過去進行形", "exam_type": "必須", "prerequisites": ["E-1-01", "E-1-06", "E-1-07"], "check_criteria": "状態を表すwas/wereと、過去の動作の進行を表すwas/were+ingを使い分けて英作できる"}, {"id": "E-2-01", "subject": "英語", "grade": "中2", "term": "1学期", "title": "未来表現（be going to / will）・感嘆文", "exam_type": "必須", "prerequisites": ["E-1-01", "E-1-06"], "check_criteria": "be going toとwillの基本用法を使い分け、What/Howから始まる感嘆文の語順を再現できる"}, {"id": "E-2-02", "subject": "英語", "grade": "中2", "term": "1学期", "title": "助動詞（must / have to / should / may等）", "exam_type": "必須", "prerequisites": ["E-1-06", "E-2-01"], "check_criteria": "助動詞＋原形のルールと、must not（禁止）とdon't have to（不必要）の意味の違いを説明できる"}, {"id": "E-2-03", "subject": "英語", "grade": "中2", "term": "1〜2学期", "title": "接続詞（when / if / because / that）", "exam_type": "必須", "prerequisites": ["E-1-07", "E-2-01"], "check_criteria": "2つの文をつなぐ接続詞の役割を理解し、時・条件を表す副詞節の中では未来のことも現在形で書ける"}, {"id": "E-2-04", "subject": "英語", "grade": "中2", "term": "2学期", "title": "文型（SVOO / SVOCの基礎）・There is/are", "exam_type": "必須", "prerequisites": ["E-1-03", "E-1-08"], "check_criteria": "give 人 モノとgive モノ to 人の書き換えや、存在を表すThere is/areの単複一致ができる"}, {"id": "E-2-05", "subject": "英語", "grade": "中2", "term": "2学期", "title": "不定詞（名詞的・副詞的・形容詞的用法）", "exam_type": "必須", "prerequisites": ["E-1-02", "E-2-04"], "check_criteria": "to+動詞の原形が文中でどの用法で働いているか文構造から見抜ける"}, {"id": "E-2-06", "subject": "英語", "grade": "中2", "term": "2学期", "title": "動名詞（〜ing）と不定詞の使い分け", "exam_type": "必須", "prerequisites": ["E-1-06", "E-2-05"], "check_criteria": "動名詞のみを目的語にとる動詞と不定詞のみをとる動詞を区別できる"}, {"id": "E-2-07", "subject": "英語", "grade": "中2", "term": "2学期", "title": "比較（比較級・最上級・原級as〜as）", "exam_type": "必須", "prerequisites": ["E-1-03", "E-2-01"], "check_criteria": "形容詞・副詞の変化ルールを理解し、比較対象を揃えて自分の意見を書ける"}, {"id": "E-2-08", "subject": "英語", "grade": "中2", "term": "3学期", "title": "受動態（受け身：be動詞＋過去分詞）", "exam_type": "必須", "prerequisites": ["E-1-07", "E-1-08"], "check_criteria": "能動と受動を主語と動詞の関係から判断し、不規則動詞の過去分詞を正確に書ける"}, {"id": "E-3-01", "subject": "英語", "grade": "中3", "term": "1学期", "title": "現在完了形（継続・経験・完了）", "exam_type": "必須", "prerequisites": ["E-1-07", "E-2-08"], "check_criteria": "過去形と現在完了の違いを理解し、目印の副詞（for/since/ever/already等）と結びつけられる"}, {"id": "E-3-02", "subject": "英語", "grade": "中3", "term": "1学期", "title": "現在完了進行形・SVOC（make/call/keep等）", "exam_type": "応用", "prerequisites": ["E-1-06", "E-2-04", "E-3-01"], "check_criteria": "have been 〜ingと、make O Cの語順で表現できる"}, {"id": "E-3-03", "subject": "英語", "grade": "中3", "term": "1〜2学期", "title": "原形不定詞（let / make / help + O + 原形）", "exam_type": "選択", "prerequisites": ["E-2-05", "E-3-02"], "check_criteria": "toをつけずに動詞の原形を置く使役・知覚の型を理解し、長文中でSVOCの構造を見抜ける"}, {"id": "E-3-04", "subject": "英語", "grade": "中3", "term": "2学期", "title": "間接疑問文・疑問詞＋to不定詞", "exam_type": "必須", "prerequisites": ["E-1-05", "E-2-05"], "check_criteria": "疑問詞の後ろが平叙文（主語＋動詞）の語順に戻ることを意識して英作できる"}, {"id": "E-3-05", "subject": "英語", "grade": "中3", "term": "2学期", "title": "分詞の形容詞的用法（現在分詞・過去分詞の後置修飾）", "exam_type": "必須", "prerequisites": ["E-1-06", "E-2-08"], "check_criteria": "名詞の後ろから〜している・〜されたのカタマリで修飾する構造を見抜ける"}, {"id": "E-3-06", "subject": "英語", "grade": "中3", "term": "2学期", "title": "関係代名詞（主格・目的格・接触節）", "exam_type": "必須", "prerequisites": ["E-1-03", "E-3-05"], "check_criteria": "先行詞と関係代名詞節内の役割を見極め、2文の結合および長文の後ろからの訳し上げができる"}, {"id": "E-3-07", "subject": "英語", "grade": "中3", "term": "3学期", "title": "仮定法（If I were... / I wish...）", "exam_type": "応用", "prerequisites": ["E-1-08", "E-2-03"], "check_criteria": "現在の事実と異なる願望を表すときに過去形を使う理由を理解し、直説法と区別できる"}, {"id": "E-3-08", "subject": "英語", "grade": "中3", "term": "3学期", "title": "埼玉県公立「学力検査」英作文（4点＋6点対策）", "exam_type": "必須", "prerequisites": ["E-2-03", "E-2-07", "E-3-01"], "check_criteria": "メモから条件に合う文を補う力と、2択から立場を選び理由を2文以上で論理的に書く型を再現できる"}, {"id": "E-3-09", "subject": "英語", "grade": "中3", "term": "3学期", "title": "埼玉県公立「学校選択」長文速読＆40〜50語自由英作", "exam_type": "選択", "prerequisites": ["E-3-05", "E-3-06", "E-3-08"], "check_criteria": "抽象度の高い長文の論理構造を把握し、主張＋理由2つ＋まとめの構成で40〜50語の英語を時間内に書き切れる"}, {"id": "E-L-01", "subject": "英語", "grade": "全学年", "term": "通年", "title": "リスニング基礎（疑問詞・数字・時間・場所の聞き取り）", "exam_type": "必須", "prerequisites": ["E-1-05", "E-1-07"], "check_criteria": "最初の1語と時制を聞き逃さず、選択肢の先読みができる"}, {"id": "E-L-02", "subject": "英語", "grade": "中3", "term": "3学期", "title": "リスニング応用（対話の流れ・条件整理・メモ取り）", "exam_type": "必須", "prerequisites": ["E-2-02", "E-2-07", "E-L-01"], "check_criteria": "否定語や比較による条件の絞り込みをメモに取り、話者の最終的な行動・結論を特定できる"}, {"id": "E-R-01", "subject": "英語", "grade": "中2〜3", "term": "通年", "title": "長文読解基礎（代名詞の指示内容・接続詞による論理把握）", "exam_type": "必須", "prerequisites": ["E-1-03", "E-2-03"], "check_criteria": "it/they/this/thatが指す内容を特定し、but/so/howeverの前後で筆者の主張を捉えられる"}, {"id": "E-R-02", "subject": "英語", "grade": "中3", "term": "3学期", "title": "長文読解応用（後置修飾の塊把握・図表資料の照合）", "exam_type": "必須", "prerequisites": ["E-3-05", "E-3-06", "E-R-01"], "check_criteria": "後置修飾部分をカッコでくくってSVを見抜き、メール・グラフ・チラシ等の条件と照合できる"}, {"id": "J-1-01", "subject": "国語", "grade": "中1", "term": "1学期", "title": "説明文（段落の役割・指示語と接続語・要旨）", "exam_type": "必須", "prerequisites": ["小学校国語"], "check_criteria": "指示語の内容を直前から抜き出せ、接続語の働きを使って筆者の主張（要旨）を特定できる"}, {"id": "J-1-02", "subject": "国語", "grade": "中1", "term": "1〜2学期", "title": "小説（場面の展開・行動や会話からの心情把握）", "exam_type": "必須", "prerequisites": ["J-1-01"], "check_criteria": "自分の感想ではなく、登場人物の表情・行動・情景描写という本文の事実を根拠にして心情を説明できる"}, {"id": "J-1-03", "subject": "国語", "grade": "中1", "term": "2学期", "title": "文法①（言葉の単位・文の成分・単語の分類）", "exam_type": "必須", "prerequisites": ["小学校国語"], "check_criteria": "文節・単語に正しく区切れ、自立語/付属語・活用の有無の2軸で10品詞の分類図を自力で再現できる"}, {"id": "J-1-04", "subject": "国語", "grade": "中1", "term": "2学期", "title": "古典入門（歴史的仮名遣い・竹取物語・古文の主語）", "exam_type": "必須", "prerequisites": [], "check_criteria": "歴史的仮名遣いを現代仮名遣いに直せ、省略されている主語を会話の前後や敬語から補って大意を捉えられる"}, {"id": "J-1-05", "subject": "国語", "grade": "中1", "term": "3学期", "title": "漢文入門（返り点・訓読）・詩の表現技法", "exam_type": "必須", "prerequisites": ["J-1-04"], "check_criteria": "レ点・一二点の順序通りに書き下し文を作れ、比喩・擬人法・体言止め・倒置法などの表現技法を指摘できる"}, {"id": "J-2-01", "subject": "国語", "grade": "中2", "term": "1〜2学期", "title": "論説文（具体と抽象・対比構造・要約記述）", "exam_type": "必須", "prerequisites": ["J-1-01"], "check_criteria": "具体例と抽象的な主張を区別し、AとBの対比構造を整理して指定字数内で要約できる"}, {"id": "J-2-02", "subject": "国語", "grade": "中2", "term": "1〜2学期", "title": "小説・随筆（心情の変化・象徴表現・筆者の体験と意見）", "exam_type": "必須", "prerequisites": ["J-1-02"], "check_criteria": "出来事を境にした心情の変化前・変化後を対比させ、随筆における体験と意見を区別できる"}, {"id": "J-2-03", "subject": "国語", "grade": "中2", "term": "2学期", "title": "文法②（用言の活用：動詞・形容詞・形容動詞）", "exam_type": "必須", "prerequisites": ["J-1-03"], "check_criteria": "ない・ます・た・とき・ば・命令を接続させて活用形を判定でき、動詞の活用の種類を見分けられる"}, {"id": "J-2-04", "subject": "国語", "grade": "中2", "term": "2〜3学期", "title": "古典（枕草子・平家物語・徒然草・係り結び）", "exam_type": "必須", "prerequisites": ["J-1-04", "J-2-03"], "check_criteria": "係り結びの法則を見抜き、古典特有の重要古語の意味を文脈で判断できる"}, {"id": "J-2-05", "subject": "国語", "grade": "中2", "term": "3学期", "title": "文法③（付属語：助動詞・助詞の識別）・漢詩", "exam_type": "必須", "prerequisites": ["J-1-03", "J-2-03"], "check_criteria": "紛らわしいない・れる・られる・の・になどの品詞・意味を文脈から識別でき、漢詩の形式がわかる"}, {"id": "J-3-01", "subject": "国語", "grade": "中3", "term": "1〜2学期", "title": "評論文精読（筆者の問題提起・言い換え・根拠抽出）", "exam_type": "必須", "prerequisites": ["J-2-01"], "check_criteria": "納得できるかではなく本文に書いてある事実・論理だけを切り出し、傍線部の言い換え表現を特定できる"}, {"id": "J-3-02", "subject": "国語", "grade": "中3", "term": "1〜2学期", "title": "小説精読（複雑な人間関係・伏線と心情根拠の記述）", "exam_type": "必須", "prerequisites": ["J-2-02"], "check_criteria": "複数の根拠を組み合わせて、設問の条件に沿った記述解答を作成できる"}, {"id": "J-3-03", "subject": "国語", "grade": "中3", "term": "2〜3学期", "title": "古文・漢文総合（和歌・物語・故事成語・重要句形）", "exam_type": "必須", "prerequisites": ["J-1-05", "J-2-04"], "check_criteria": "掛詞・枕詞などの和歌の技法や、漢文の否定・疑問・反語などの基本句形を読み取れる"}, {"id": "J-3-04", "subject": "国語", "grade": "中3", "term": "3学期", "title": "文法総復習・敬語・漢字語句（熟語の構成・慣用句）", "exam_type": "必須", "prerequisites": ["J-1-03", "J-2-05"], "check_criteria": "尊敬語・謙譲語・丁寧語の使い分けと、二字熟語の構成、同音異義語の書き分けができる"}, {"id": "J-3-05", "subject": "国語", "grade": "中3", "term": "3学期", "title": "埼玉県公立入試「条件付き記述・資料統合読解」", "exam_type": "必須", "prerequisites": ["J-3-01", "J-3-02"], "check_criteria": "会話文・資料・本文の複数情報を統合し、文末指定や指定語句・字数制限を守って過不足なく記述できる"}, {"id": "S-1-01", "subject": "理科", "grade": "中1", "term": "1学期", "title": "生物①（顕微鏡・花のつくり・植物の分類）", "exam_type": "必須", "prerequisites": ["小学校理科"], "check_criteria": "顕微鏡の操作手順と、被子/裸子・単子葉/双子葉植物の特徴を分類表で再現できる"}, {"id": "S-1-02", "subject": "理科", "grade": "中1", "term": "1学期", "title": "生物②（光合成と呼吸・蒸散・対照実験）", "exam_type": "必須", "prerequisites": ["S-1-01"], "check_criteria": "対照実験の意図を言語化でき、ワセリンを塗る実験から気孔の蒸散量を計算できる"}, {"id": "S-1-03", "subject": "理科", "grade": "中1", "term": "2学期", "title": "化学①（身のまわりの物質・密度・気体の性質）", "exam_type": "必須", "prerequisites": ["小学算数"], "check_criteria": "密度の計算と、気体の性質（水上置換法を使う理由・石灰水やBTB液の反応）を実験操作とセットで説明できる"}, {"id": "S-1-04", "subject": "理科", "grade": "中1", "term": "2学期", "title": "化学②（水溶液の性質・質量パーセント濃度・状態変化）", "exam_type": "必須", "prerequisites": ["S-1-03"], "check_criteria": "濃度の式を使いこなし、再結晶から析出する結晶の質量を計算でき、状態変化で質量が変わらない理由を言える"}, {"id": "S-1-05", "subject": "理科", "grade": "中1", "term": "2学期", "title": "物理①（光の反射・屈折・凸レンズの作図・音の性質）", "exam_type": "必須", "prerequisites": [], "check_criteria": "凸レンズの3本の光線を作図して実像・虚像の位置と大きさを判定でき、音の大小・高低と波形を結びつけられる"}, {"id": "S-1-06", "subject": "理科", "grade": "中1", "term": "2〜3学期", "title": "物理②（力の働き・フックの法則・圧力・水圧と浮力）", "exam_type": "必須", "prerequisites": ["S-1-03"], "check_criteria": "ばねののびと力の比例グラフから未知の重さを求められ、圧力の単位変換をミスなく計算できる"}, {"id": "S-1-07", "subject": "理科", "grade": "中1", "term": "3学期", "title": "地学①（火山と火成岩・地震の計算・地層と柱状図）", "exam_type": "必須", "prerequisites": ["小学算数"], "check_criteria": "P波・S波の到着時刻グラフから震源距離や発生時刻を計算でき、複数の柱状図から地層の傾きを読み取れる"}, {"id": "S-2-01", "subject": "理科", "grade": "中2", "term": "1学期", "title": "化学③（化学変化・原子と分子・化学反応式）", "exam_type": "必須", "prerequisites": ["S-1-04"], "check_criteria": "物質の分解・化合の化学反応式を係数まで正確に書け、ガスバーナーや試験管の口を下げる理由を説明できる"}, {"id": "S-2-02", "subject": "理科", "grade": "中2", "term": "1学期", "title": "化学④（質量保存の法則・定比例の法則の計算）", "exam_type": "必須", "prerequisites": ["S-2-01"], "check_criteria": "銅・マグネシウムの酸化のグラフから完全に反応する質量比を読み取り、反応せずに残る物質の質量を計算できる"}, {"id": "S-2-03", "subject": "理科", "grade": "中2", "term": "2学期", "title": "生物③（細胞・消化と吸収・血液の循環・排出）", "exam_type": "必須", "prerequisites": ["S-1-02"], "check_criteria": "消化酵素と養分の分解対応、心臓の4つの部屋と肺循環・体循環の経路を図示して説明できる"}, {"id": "S-2-04", "subject": "理科", "grade": "中2", "term": "2学期", "title": "生物④（感覚器官・神経系・動物の分類と進化）", "exam_type": "必須", "prerequisites": ["S-2-03"], "check_criteria": "刺激が伝わってから反応するまでの経路（意識して起こす反応 vs 反射）の違いを神経の名前を使って説明できる"}, {"id": "S-2-05", "subject": "理科", "grade": "中2", "term": "2学期", "title": "物理③（回路・オームの法則・電力と熱量・磁界）", "exam_type": "必須", "prerequisites": ["S-1-06"], "check_criteria": "直列・並列回路のルールとオームの法則を組み合わせて抵抗値を求め、フレミングの左手の法則・電磁誘導を判定できる"}, {"id": "S-2-06", "subject": "理科", "grade": "中2", "term": "3学期", "title": "地学②（気象観測・湿度計算・前線と日本の天気）", "exam_type": "必須", "prerequisites": ["S-1-04", "S-1-07"], "check_criteria": "飽和水蒸気量グラフから露点と湿度を計算でき、寒冷前線・温暖前線の通過前後の天気変化を説明できる"}, {"id": "S-3-01", "subject": "理科", "grade": "中3", "term": "1学期", "title": "物理④（力のつり合い・合成と分解・運動の記録）", "exam_type": "必須", "prerequisites": ["S-1-06"], "check_criteria": "記録タイマーの打点間隔から平均の速さを計算でき、斜面上の物体にはたらく重力の分力と運動の規則性を説明できる"}, {"id": "S-3-02", "subject": "理科", "grade": "中3", "term": "1学期", "title": "物理⑤（仕事・仕事率・力学的エネルギーの保存）", "exam_type": "必須", "prerequisites": ["S-3-01"], "check_criteria": "仕事の原理を使って計算し、位置・運動エネルギーの移り変わりを捉えられる"}, {"id": "S-3-03", "subject": "理科", "grade": "中3", "term": "1〜2学期", "title": "生物⑤（細胞分裂・生殖・遺伝の規則性）", "exam_type": "必須", "prerequisites": ["S-2-03"], "check_criteria": "体細胞分裂と減数分裂の染色体数の違いを理解し、メンデルの法則を使って子の形質の比率を遺伝子の組み合わせで出せる"}, {"id": "S-3-04", "subject": "理科", "grade": "中3", "term": "2学期", "title": "化学⑤（水溶液とイオン・電気分解・電池・中和と塩）", "exam_type": "必須", "prerequisites": ["S-1-04", "S-2-01"], "check_criteria": "電離式を正確に書け、電池の仕組みや中和反応におけるイオンの数の増減グラフを読み取れる"}, {"id": "S-3-05", "subject": "理科", "grade": "中3", "term": "3学期", "title": "地学③（天体の日周・年周運動・季節の変化・月と金星）", "exam_type": "必須", "prerequisites": ["S-1-05", "S-2-06"], "check_criteria": "地球の自転・公転と星・太陽の見え方を結びつけ、月と金星の満ち欠け・見える方角と時間帯を作図で導ける"}, {"id": "S-3-06", "subject": "理科", "grade": "中3", "term": "3学期", "title": "生物⑥・環境（生態系・食物連鎖・自然環境の保全）", "exam_type": "必須", "prerequisites": ["S-1-02", "S-2-04"], "check_criteria": "生産者・消費者・分解者の役割と炭素・酸素の循環を理解し、数量ピラミッドの増減バランスを論理的に説明できる"}, {"id": "G-1-01", "subject": "社会", "grade": "中1", "term": "1学期", "title": "地理①（世界の姿・緯度経度・時差計算・気候帯）", "exam_type": "必須", "prerequisites": ["小学算数"], "check_criteria": "経度15度＝1時間のルールで時差を正確に計算でき、雨温図から6つの気候帯を判定できる"}, {"id": "G-1-02", "subject": "社会", "grade": "中1", "term": "1〜2学期", "title": "地理②（世界の諸地域：アジア〜オセアニア）", "exam_type": "必須", "prerequisites": ["G-1-01"], "check_criteria": "各州の代表的な宗教・言語・農業・工業・輸出品目を統計グラフと結びつけて判別できる"}, {"id": "G-1-03", "subject": "社会", "grade": "中1", "term": "2学期", "title": "地理③（日本の姿・都道府県・地形図と縮尺）", "exam_type": "必須", "prerequisites": ["G-1-01"], "check_criteria": "地形図の実距離計算と、等高線・地図記号から土地利用や扇状地・三角州の特徴を読み取れる"}, {"id": "H-1-01", "subject": "社会", "grade": "中1", "term": "2学期", "title": "歴史①（古代文明〜縄文・弥生・古墳・飛鳥・奈良時代）", "exam_type": "必須", "prerequisites": [], "check_criteria": "世紀の数え方を理解し、大化の改新〜律令国家の成立の流れを因果関係で説明できる"}, {"id": "H-1-02", "subject": "社会", "grade": "中1", "term": "3学期", "title": "歴史②（平安時代〜院政・武士の台頭・鎌倉幕府）", "exam_type": "必須", "prerequisites": ["H-1-01"], "check_criteria": "摂関政治・国風文化から武士の成長、承久の乱後の執権政治・元寇・御恩と奉公の崩壊までを流れで説明できる"}, {"id": "G-2-01", "subject": "社会", "grade": "中2", "term": "1〜2学期", "title": "地理④（日本の自然環境・産業・資源エネルギー）", "exam_type": "必須", "prerequisites": ["G-1-01", "G-1-03"], "check_criteria": "日本の気候区分と農林水産業・四大工業地帯/地域の出荷額割合グラフを読み取れる"}, {"id": "G-2-02", "subject": "社会", "grade": "中2", "term": "1〜2学期", "title": "地理⑤（日本の諸地域：九州〜北海道・埼玉県と関東）", "exam_type": "必須", "prerequisites": ["G-1-03", "G-2-01"], "check_criteria": "7地方それぞれの地域的特色を、自然環境と人間の営みの関係で記述できる"}, {"id": "H-2-01", "subject": "社会", "grade": "中2", "term": "1〜2学期", "title": "歴史③（室町時代・戦国時代・大航海時代と安土桃山）", "exam_type": "必須", "prerequisites": ["H-1-02"], "check_criteria": "南北朝〜応仁の乱・下剋上の流れと、東山文化・鉄砲伝来・織田信長/豊臣秀吉の政策を整理できる"}, {"id": "H-2-02", "subject": "社会", "grade": "中2", "term": "2学期", "title": "歴史④（江戸幕府の成立・鎖国・産業と元禄/化政文化）", "exam_type": "必須", "prerequisites": ["H-2-01"], "check_criteria": "幕藩体制の仕組み、鎖国の完成過程と4つの窓口、交通網と商品作物の発達を説明できる"}, {"id": "H-2-03", "subject": "社会", "grade": "中2", "term": "2〜3学期", "title": "歴史⑤（江戸の三大改革・開国と幕末の動乱）", "exam_type": "必須", "prerequisites": ["H-2-02"], "check_criteria": "享保・寛政・天保の改革の目的と内容の違い、ペリー来航〜不平等条約〜大政奉還の流れを並び替えられる"}, {"id": "H-2-04", "subject": "社会", "grade": "中2", "term": "3学期", "title": "歴史⑥（明治維新・自由民権運動・立憲国家の成立）", "exam_type": "必須", "prerequisites": ["H-2-03"], "check_criteria": "五箇条の御誓文〜廃藩置県・三大改革、および大日本帝国憲法発布・帝国議会開設までの流れを整理できる"}, {"id": "H-3-01", "subject": "社会", "grade": "中3", "term": "1学期", "title": "歴史⑦（日清・日露戦争〜第一次世界大戦・大正デモクラシー）", "exam_type": "必須", "prerequisites": ["H-2-04"], "check_criteria": "条約改正の達成、日清・日露戦争の講和条約、第一次世界大戦と日本の好景気・普通選挙法を関連づけられる"}, {"id": "H-3-02", "subject": "社会", "grade": "中3", "term": "1〜2学期", "title": "歴史⑧（世界恐慌〜第二次世界大戦・戦後改革と高度経済成長）", "exam_type": "必須", "prerequisites": ["H-3-01"], "check_criteria": "世界恐慌への各国の対応、太平洋戦争〜GHQの民主化政策・サンフランシスコ平和条約を整理できる"}, {"id": "C-3-01", "subject": "社会", "grade": "中3", "term": "2学期", "title": "公民①（現代社会・日本国憲法・基本的人権）", "exam_type": "必須", "prerequisites": ["H-3-02"], "check_criteria": "国民主権・基本的人権の尊重・平和主義の原則と、自由権・平等権・社会権・新しい人権の区別ができる"}, {"id": "C-3-02", "subject": "社会", "grade": "中3", "term": "2学期", "title": "公民②（政治のしくみ：国会・内閣・裁判所・地方自治）", "exam_type": "必須", "prerequisites": ["C-3-01"], "check_criteria": "三権分立の抑制と均衡、選挙制度、地方自治の仕組みを説明できる"}, {"id": "C-3-03", "subject": "社会", "grade": "中3", "term": "3学期", "title": "公民③（経済のしくみ：市場経済・企業・金融・財政・労働）", "exam_type": "必須", "prerequisites": ["C-3-02"], "check_criteria": "需要と供給のグラフ、金融政策、財政政策、社会保障の4本柱を説明できる"}, {"id": "C-3-04", "subject": "社会", "grade": "中3", "term": "3学期", "title": "公民④（国際社会・SDGs）・入試三分野融合＆資料記述", "exam_type": "必須", "prerequisites": ["G-2-02", "H-3-02", "C-3-03"], "check_criteria": "国連の仕組みを理解し、三分野をまたぐテーマ問題で複数の統計資料から根拠を抜き出して短文記述できる"}];
+
+const TMAP_LEVELS = {
+  "0":  { code: "0",  short: "Lv.0",  name: "未学習",         cls: "tmap-lv-0",  score: 0, desc: "5階層テスト未受験（未判定）の状態です。" },
+  "1a": { code: "1a", short: "Lv.1a", name: "前提単元エラー", cls: "tmap-lv-1a", score: 1, desc: "この単元の土台となる過去の前提単元に抜けがあります。" },
+  "1b": { code: "1b", short: "Lv.1b", name: "用語・定義エラー", cls: "tmap-lv-1b", score: 2, desc: "前提はOKですが、用語・公式・基本ルールの想起が不安定です。" },
+  "2":  { code: "2",  short: "Lv.2",  name: "知識のみ",       cls: "tmap-lv-2",  score: 3, desc: "用語や公式は知っていますが、基本問題での使い方に迷いがあります。" },
+  "3":  { code: "3",  short: "Lv.3",  name: "誘導OK",         cls: "tmap-lv-3",  score: 4, desc: "ヒントがあれば解けますが、テスト本番での自力再現まであと一歩です。" },
+  "4":  { code: "4",  short: "Lv.4",  name: "自力再現OK",     cls: "tmap-lv-4",  score: 5, desc: "定期テスト・標準レベルの典型問題を自力で解き切れます（合格ライン）。" },
+  "5":  { code: "5",  short: "Lv.5",  name: "完全習得",       cls: "tmap-lv-5",  score: 6, desc: "理由・根拠まで説明でき、入試レベルの応用問題も攻略できます。" }
+};
+
+let recallCards = [];     // [ { id, date, subj, unitId, title, teacher, q, a, hasPhoto, done, doneDate, stage, nextDue, missCount } ]
 let predictionSets = [];  // [ { id, title, subj, date, items:[{q, choices, ans, exp}], bestScore, tries } ]
 let goalSettings = { school: '', targetTotal: 350, note: '', updatedByTeacher: '' };
 let examRecords = [];     // [ { id, date, type, title, ja, math, soc, sci, en, total, memo } ]
+// 5階層テストによる単元習熟度データ（リコール完了とは厳密に分離して保持）
+let unitMapState = { levels: {}, prevLevels: {}, memos: {}, prereqAlerts: [] };
+// マップ定義の動的オーバーライド（新HTML更新時は内蔵バージョンと比較して安全に移行）
+let customMapOverride = null; // { version, baseBuiltInVersion, units, aliases, updatedAt }
+
 let recallSubjFilter = 'ALL';
-let recallStatusFilter = 'ACTIVE';
 let editingRecallCardId = '';
+let tmapFilter = { subj: 'ALL', grade: 'ALL' };
+
+function getActiveMapAliases() {
+  return {
+    ...BUILT_IN_ID_ALIASES,
+    ...((customMapOverride && customMapOverride.aliases) ? customMapOverride.aliases : {})
+  };
+}
+
+function getActiveCurriculumMaster() {
+  if (
+    customMapOverride &&
+    Array.isArray(customMapOverride.units) &&
+    customMapOverride.units.length > 0 &&
+    customMapOverride.baseBuiltInVersion === BUILT_IN_MAP_VERSION
+  ) {
+    return customMapOverride.units;
+  }
+  return BUILT_IN_CURRICULUM_MASTER;
+}
+
+function getActiveMapVersionLabel() {
+  if (
+    customMapOverride &&
+    Array.isArray(customMapOverride.units) &&
+    customMapOverride.units.length > 0 &&
+    customMapOverride.baseBuiltInVersion === BUILT_IN_MAP_VERSION
+  ) {
+    return `カスタム更新 v${customMapOverride.version || 'カスタム'}`;
+  }
+  return `v${BUILT_IN_MAP_VERSION}`;
+}
+
+function getMapUnitById(unitId) {
+  if (!unitId) return null;
+  const aliases = getActiveMapAliases();
+  const resolvedId = aliases[unitId] || unitId;
+  return getActiveCurriculumMaster().find(u => u.id === resolvedId) || null;
+}
+
+function normalizeUnitMatchText(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[\s　・／/〜~（）()【】\[\]「」『』①-⑳0-9０-９]/g, '');
+}
+
+// 単元ID未指定や将来のマップ改訂時でも「教科＋単元タイトル」から最適な単元タイルへ自動リンクするリゾルバ
+function autoMatchUnitId(subj, titleStr) {
+  const tRaw = String(titleStr || '').trim();
+  if (!tRaw) return '';
+  const master = getActiveCurriculumMaster();
+  // もし "[E-2-06]" のように単元ID自体が含まれていれば最優先で採用
+  const idMatch = tRaw.match(/([MEJSHGC]-[0-9L R]-?[0-9]{2})/i);
+  if (idMatch) {
+    const foundById = master.find(u => u.id.toUpperCase() === idMatch[1].toUpperCase().replace(/\s/g, ''));
+    if (foundById) return foundById.id;
+  }
+  const normT = normalizeUnitMatchText(tRaw);
+  if (normT.length < 2) return '';
+
+  const candidates = subj ? master.filter(u => u.subject === subj) : master;
+  let bestId = '';
+  let bestScore = 0;
+
+  candidates.forEach(u => {
+    const mainHead = u.title.split('（')[0];
+    const normMain = normalizeUnitMatchText(mainHead);
+    const normFull = normalizeUnitMatchText(u.title);
+    let score = 0;
+    if (normMain && normT === normMain) score = 100;
+    else if (normFull && normT === normFull) score = 95;
+    else if (normMain && normMain.length >= 2 && (normT.includes(normMain) || normMain.includes(normT))) {
+      score = 75 + Math.min(normMain.length, normT.length);
+    } else if (normFull && (normFull.includes(normT) || normT.includes(normFull))) {
+      score = 55 + Math.min(normFull.length, normT.length);
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestId = u.id;
+    }
+  });
+  return bestScore >= 57 ? bestId : '';
+}
+
+function resolveCardUnitId(card) {
+  if (!card) return '';
+  if (card.unitId) {
+    const u = getMapUnitById(card.unitId);
+    if (u) return u.id;
+  }
+  return autoMatchUnitId(card.subj, card.title);
+}
+
+// マップ改訂でエイリアス設定があった場合、既存の5階層テストLv記録も自動マイグレーション
+function migrateUnitMapLevelsByAliases() {
+  const aliases = getActiveMapAliases();
+  if (!unitMapState || !unitMapState.levels) return;
+  Object.keys(aliases).forEach(oldId => {
+    const newId = aliases[oldId];
+    if (unitMapState.levels[oldId] && !unitMapState.levels[newId]) {
+      unitMapState.levels[newId] = unitMapState.levels[oldId];
+    }
+  });
+}
 
 function loadTerminalExtra() {
   try {
@@ -4633,6 +4959,16 @@ function loadTerminalExtra() {
       predictionSets = p.predictionSets || [];
       if (p.goalSettings) goalSettings = { ...goalSettings, ...p.goalSettings };
       examRecords = p.examRecords || [];
+      if (p.unitMapState) {
+        unitMapState = {
+          levels: p.unitMapState.levels || {},
+          prevLevels: p.unitMapState.prevLevels || {},
+          memos: p.unitMapState.memos || {},
+          prereqAlerts: p.unitMapState.prereqAlerts || []
+        };
+      }
+      if (p.customMapOverride) customMapOverride = p.customMapOverride;
+      migrateUnitMapLevelsByAliases();
     }
   } catch (e) {
     recallCards = [];
@@ -4643,16 +4979,29 @@ function loadTerminalExtra() {
 
 function saveTerminalExtra() {
   try {
-    localStorage.setItem(TERMINAL_EXTRA_KEY, JSON.stringify({ recallCards, predictionSets, goalSettings, examRecords }));
+    localStorage.setItem(TERMINAL_EXTRA_KEY, JSON.stringify({
+      recallCards,
+      predictionSets,
+      goalSettings,
+      examRecords,
+      unitMapState,
+      customMapOverride
+    }));
   } catch (e) {}
 }
 
 function switchTerminalMode(modeName) {
-  ['vocab', 'recall', 'pred', 'sync'].forEach(m => {
-    document.getElementById(`tmode-btn-${m}`).classList.toggle('active', m === modeName);
-    document.getElementById(`terminal-panel-${m}`).classList.toggle('hidden', m !== modeName);
+  ['vocab', 'recall', 'map', 'pred', 'sync'].forEach(m => {
+    const btn = document.getElementById(`tmode-btn-${m}`);
+    const panel = document.getElementById(`terminal-panel-${m}`);
+    if (btn) btn.classList.toggle('active', m === modeName);
+    if (panel) panel.classList.toggle('hidden', m !== modeName);
   });
-  if (modeName === 'recall') renderRecallView();
+  if (modeName === 'recall') {
+    populateRecallUnitSelect();
+    renderRecallView();
+  }
+  if (modeName === 'map') renderTerminalMapView();
   if (modeName === 'pred') renderPredictionView();
   updateTerminalBadges();
 }
@@ -4666,11 +5015,18 @@ function updateTerminalBadges() {
   const dueRec = getDueRecallCards().length;
   const newPred = predictionSets.filter(s => !s.tries).length;
   const totalRecallBadge = dueRec + newPred;
+  const doneRecTotal = recallCards.filter(c => !!c.done).length;
 
   const bRec = document.getElementById('badge-due-recall');
   if (bRec) {
     bRec.innerText = totalRecallBadge;
     bRec.classList.toggle('hidden', totalRecallBadge === 0);
+  }
+
+  const bMap = document.getElementById('badge-map-stack');
+  if (bMap) {
+    bMap.innerText = doneRecTotal;
+    bMap.classList.toggle('hidden', doneRecTotal === 0);
   }
 
   const strip = document.getElementById('terminal-quick-strip');
@@ -4773,10 +5129,51 @@ function clearPendingRecallPhoto() {
   prev.classList.add('hidden');
 }
 
+function populateRecallUnitSelect(selectedUnitId = '') {
+  const subjEl = document.getElementById('new-recall-subj');
+  const unitSel = document.getElementById('new-recall-unit');
+  if (!subjEl || !unitSel) return;
+  const subj = subjEl.value || '英語';
+  const prevVal = selectedUnitId || unitSel.value || '';
+  const units = getActiveCurriculumMaster().filter(u => u.subject === subj);
+
+  const groups = {};
+  units.forEach(u => {
+    const g = u.grade || 'その他';
+    if (!groups[g]) groups[g] = [];
+    groups[g].push(u);
+  });
+
+  let html = '<option value="">-- 🗺️ 学習マップの単元を選ぶ（任意） --</option>';
+  Object.keys(groups).forEach(g => {
+    html += `<optgroup label="${g}">` +
+      groups[g].map(u => `<option value="${u.id}">[${u.id}] ${u.title}</option>`).join('') +
+      `</optgroup>`;
+  });
+  unitSel.innerHTML = html;
+  if (prevVal && units.some(u => u.id === prevVal)) {
+    unitSel.value = prevVal;
+  }
+}
+
+function onRecallUnitPick() {
+  const unitSel = document.getElementById('new-recall-unit');
+  const titleEl = document.getElementById('new-recall-title');
+  if (!unitSel || !titleEl) return;
+  const u = getMapUnitById(unitSel.value);
+  if (u && !titleEl.value.trim()) {
+    titleEl.placeholder = `単元「${u.title.split('（')[0]}」が自動設定されます（補足があれば入力）`;
+  } else {
+    titleEl.placeholder = '単元メモ・小見出し（例：動名詞 / ワークp.32）';
+  }
+}
+
 async function addStudentRecallCard() {
   const subj = document.getElementById('new-recall-subj').value;
+  const unitSel = document.getElementById('new-recall-unit');
+  let unitId = unitSel ? unitSel.value : '';
   const titleEl = document.getElementById('new-recall-title');
-  const title = titleEl ? titleEl.value.trim() : '';
+  let title = titleEl ? titleEl.value.trim() : '';
   const teacher = document.getElementById('new-recall-teacher').value.trim();
   const q = document.getElementById('new-recall-q').value.trim();
   const a = document.getElementById('new-recall-a').value.trim();
@@ -4796,8 +5193,16 @@ async function addStudentRecallCard() {
     return;
   }
 
+  if (unitId) {
+    const uObj = getMapUnitById(unitId);
+    if (uObj && !title) title = uObj.title.split('（')[0];
+  } else if (title) {
+    unitId = autoMatchUnitId(subj, title);
+  }
+
   if (existingCard) {
     existingCard.subj = subj;
+    existingCard.unitId = unitId;
     existingCard.title = title;
     existingCard.q = q;
     existingCard.a = a || (hasPhoto ? '（添付したノート・板書写真を確認）' : '');
@@ -4817,6 +5222,7 @@ async function addStudentRecallCard() {
       id: newId,
       date: dateStr,
       subj,
+      unitId,
       title,
       teacher,
       q,
@@ -4831,6 +5237,8 @@ async function addStudentRecallCard() {
 
   saveTerminalExtra();
   if (titleEl) titleEl.value = '';
+  if (unitSel) unitSel.value = '';
+  onRecallUnitPick();
   document.getElementById('new-recall-q').value = '';
   document.getElementById('new-recall-a').value = '';
   const saveBtn = document.querySelector('#terminal-panel-recall .btn-save-custom');
@@ -4838,14 +5246,18 @@ async function addStudentRecallCard() {
   clearPendingRecallPhoto();
   renderRecallView();
   updateTerminalBadges();
-  alert(existingCard ? 'カードの内容を更新しました！' : 'リコールカードを追加しました！下のストック一覧でタップして確認できます。');
+  alert(existingCard ? 'カードの内容を更新しました！' : 'リコールカードを追加しました！覚えたら「✅ 覚えた！」で🗺️学習マップへ積み上がります。');
 }
 
 async function editRecallCard(cardId) {
   const c = recallCards.find(x => x.id === cardId);
   if (!c) return;
+  closeTmapUnitModal();
+  switchTerminalMode('recall');
   editingRecallCardId = c.id;
   document.getElementById('new-recall-subj').value = c.subj || '英語';
+  const resolvedUid = resolveCardUnitId(c);
+  populateRecallUnitSelect(resolvedUid);
   const titleEl = document.getElementById('new-recall-title');
   if (titleEl) titleEl.value = c.title || '';
   document.getElementById('new-recall-q').value = c.q || '';
@@ -4865,14 +5277,6 @@ async function editRecallCard(cardId) {
   document.getElementById('new-recall-q').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-function filterRecallStatus(st) {
-  recallStatusFilter = st;
-  document.getElementById('rc-st-active').classList.toggle('active', st === 'ACTIVE');
-  document.getElementById('rc-st-done').classList.toggle('active', st === 'DONE');
-  document.getElementById('rc-st-all').classList.toggle('active', st === 'ALL');
-  renderRecallView();
-}
-
 function filterRecallSubj(subj, btnEl) {
   recallSubjFilter = subj;
   document.querySelectorAll('#recall-subj-filters .subj-chip').forEach(b => b.classList.remove('active'));
@@ -4881,20 +5285,25 @@ function filterRecallSubj(subj, btnEl) {
 }
 
 function deleteRecallCard(id) {
-  if (!confirm('この授業リコールカードを完全に削除しますか？\n（※「覚えた！」ボタンを押せば削除せずに復習から外すこともできます）')) return;
+  if (!confirm('この授業リコールカードを完全に削除しますか？\n（※「✅ 覚えた！」を押せば消さずに🗺️学習マップへ積み上げて保管できます）')) return;
   recallCards = recallCards.filter(c => c.id !== id);
   deleteRecallPhotoBlob(id);
   saveTerminalExtra();
   renderRecallView();
+  renderTerminalMapView();
+  if (currentOpenTmapUnitId) openTmapUnitModal(currentOpenTmapUnitId);
   updateTerminalBadges();
 }
 
 function setRecallCardStatus(cardId, action) {
   const c = recallCards.find(x => x.id === cardId);
   if (!c) return;
+  const d = new Date();
   if (action === 'done') {
     c.done = true;
+    c.doneDate = `${d.getMonth() + 1}/${d.getDate()}`;
     c.stage = Math.max(c.stage || 0, 3);
+    if (!c.unitId) c.unitId = autoMatchUnitId(c.subj, c.title);
   } else {
     c.done = false;
     c.stage = 0;
@@ -4902,6 +5311,8 @@ function setRecallCardStatus(cardId, action) {
   }
   saveTerminalExtra();
   renderRecallView();
+  renderTerminalMapView();
+  if (currentOpenTmapUnitId) openTmapUnitModal(currentOpenTmapUnitId);
   updateTerminalBadges();
 }
 
@@ -4911,7 +5322,6 @@ async function toggleRecallStockAnswer(wrapEl, cardId) {
   if (!c) return;
 
   if (isOpen) {
-    // もう1回タップしたら答えを閉じる（見えなくする）
     wrapEl.setAttribute('data-open', '0');
     wrapEl.innerHTML = `
       <div class="recall-a-hidden">
@@ -4932,6 +5342,21 @@ async function toggleRecallStockAnswer(wrapEl, cardId) {
   }
 
   const isDone = !!c.done;
+  const actionBtnsHtml = isDone
+    ? `<div style="margin-top:8px;" onclick="event.stopPropagation()">
+         <button type="button" class="btn-stock-retry" style="width:100%;" onclick="setRecallCardStatus('${c.id}', 'retry')">
+           🔄 もう1回やる（復習中リストへ戻す）
+         </button>
+       </div>`
+    : `<div class="recall-stock-actions" onclick="event.stopPropagation()">
+         <button type="button" class="btn-stock-retry active-state" onclick="setRecallCardStatus('${c.id}', 'retry')">
+           🔄 もう1回やる（復習に残す）
+         </button>
+         <button type="button" class="btn-stock-done" onclick="setRecallCardStatus('${c.id}', 'done')">
+           ✅ 覚えた！（🗺️マップへ蓄積）
+         </button>
+       </div>`;
+
   wrapEl.innerHTML = `
     <div class="recall-a-box" title="タップすると答えを隠せます">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
@@ -4941,13 +5366,46 @@ async function toggleRecallStockAnswer(wrapEl, cardId) {
       <div>${ansHtml}</div>
       ${photoHtml}
     </div>
-    <div class="recall-stock-actions" onclick="event.stopPropagation()">
-      <button type="button" class="btn-stock-retry ${!isDone ? 'active-state' : ''}" onclick="setRecallCardStatus('${c.id}', 'retry')">
-        🔄 もう1回やる（復習に残す）
-      </button>
-      <button type="button" class="btn-stock-done ${isDone ? 'active-state' : ''}" onclick="setRecallCardStatus('${c.id}', 'done')">
-        ✅ 覚えた！（復習から外す）
-      </button>
+    ${actionBtnsHtml}
+  `;
+}
+
+function buildRecallCardItemHtml(c) {
+  const isDone = !!c.done;
+  const resolvedUid = resolveCardUnitId(c);
+  const unitObj = resolvedUid ? getMapUnitById(resolvedUid) : null;
+  const statusBadge = isDone
+    ? `<span class="status-pill pill-clear">✅ 覚えた済${c.doneDate ? ' (' + c.doneDate + ')' : ''}</span>`
+    : `<span class="stage-badge">🔥 復習中 (Lv.${c.stage || 0})</span>`;
+  const unitBadge = unitObj
+    ? `<span class="recall-title-pill" style="background:#eef2ff;color:#3730a3;border-color:#c7d2fe;">🗺️ ${unitObj.id}</span>`
+    : '';
+  const titleBadge = c.title
+    ? `<span class="recall-title-pill">🏷 ${c.title.replace(/</g, '&lt;')}</span>`
+    : '';
+  const photoBadge = c.hasPhoto
+    ? `<span class="subj-tag" style="background:#fef3c7;color:#92400e;margin-left:3px;">📷写真つき</span>`
+    : '';
+  const safeQ = (c.q || '').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+  return `
+    <div class="recall-card-item ${isDone ? 'is-done' : ''}">
+      <div class="recall-card-top">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;">
+          <span class="subj-tag">${c.subj}</span>${unitBadge}${titleBadge}${photoBadge}
+          <span style="font-size:0.7rem;color:var(--muted);margin-left:4px;">${c.date || ''}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;">
+          ${statusBadge}
+          <button type="button" style="border:1px solid #cbd5e1;background:#ffffff;border-radius:6px;padding:2px 6px;color:#334155;cursor:pointer;font-size:0.72rem;font-weight:bold;" onclick="editRecallCard('${c.id}')" title="問題・答えを編集">✏️</button>
+          <button type="button" style="border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.82rem;" onclick="deleteRecallCard('${c.id}')" title="削除">🗑</button>
+        </div>
+      </div>
+      <div class="recall-q">❓ ${safeQ}</div>
+      <div data-open="0" onclick="toggleRecallStockAnswer(this, '${c.id}')">
+        <div class="recall-a-hidden">
+          👀 タップして「答え${c.hasPhoto ? '（📷写真）' : ''}」を表示する
+        </div>
+      </div>
     </div>
   `;
 }
@@ -4962,70 +5420,351 @@ function renderRecallView() {
     ? `🔥 今日の授業リコールを開始する（${due.length}問）`
     : '✅ 今の復習対象はすべてクリアしています！';
 
+  const totalDoneAll = recallCards.filter(c => !!c.done).length;
+  const gradEl = document.getElementById('rc-graduated-count');
+  if (gradEl) gradEl.innerText = `${totalDoneAll}問`;
+
   const subjMatched = recallSubjFilter === 'ALL'
     ? recallCards
     : recallCards.filter(c => c.subj === recallSubjFilter);
 
-  const activeCnt = subjMatched.filter(c => !c.done).length;
-  const doneCnt = subjMatched.filter(c => !!c.done).length;
+  // リコール画面には「いま復習中（!c.done）」のみを表示し、覚えた済は🗺️学習マップへ卒業させる
+  const activeList = subjMatched.filter(c => !c.done);
+  const subjDoneCnt = subjMatched.filter(c => !!c.done).length;
   const elAct = document.getElementById('rc-cnt-active');
-  const elDone = document.getElementById('rc-cnt-done');
-  const elAll = document.getElementById('rc-cnt-all');
-  if (elAct) elAct.innerText = activeCnt;
-  if (elDone) elDone.innerText = doneCnt;
-  if (elAll) elAll.innerText = subjMatched.length;
-
-  let filtered = subjMatched;
-  if (recallStatusFilter === 'ACTIVE') filtered = subjMatched.filter(c => !c.done);
-  else if (recallStatusFilter === 'DONE') filtered = subjMatched.filter(c => !!c.done);
+  if (elAct) elAct.innerText = activeList.length;
 
   const listEl = document.getElementById('recall-stock-list');
-  if (filtered.length === 0) {
-    const emptyMsg = recallStatusFilter === 'DONE'
-      ? 'まだ「✅ 覚えた済」にしたカードはありません。カードをタップして答えを確認したあと「✅ 覚えた！」でここに整理できます。'
-      : (recallStatusFilter === 'ACTIVE' && doneCnt > 0
-          ? '🎉 復習中のカードはすべて「覚えた済」になりました！（上の「覚えた済」タブからいつでも見返せます）'
-          : 'まだ授業リコールカードがありません。上のフォームから問題と答えを追加してみよう！');
+  if (activeList.length === 0) {
+    const emptyMsg = subjDoneCnt > 0
+      ? `🎉 この教科の復習中カードはすべて「覚えた済」として <strong>🗺️ 学習マップ（計${subjDoneCnt}問）</strong> に積み上がっています！`
+      : 'まだ復習中の授業リコールカードがありません。上のフォームから問題と答えを追加するか、「🔄 連携・報告」からコードを取り込もう！';
     listEl.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.82rem;background:#f8fafc;border-radius:12px;line-height:1.5;">${emptyMsg}</div>`;
     return;
   }
 
-  listEl.innerHTML = filtered.map(c => {
-    const isDone = !!c.done;
-    const statusBadge = isDone
-      ? `<span class="status-pill pill-clear">✅ 覚えた済</span>`
-      : `<span class="stage-badge">🔥 復習中 (Lv.${c.stage || 0})</span>`;
-    const titleBadge = c.title
-      ? `<span class="recall-title-pill">🏷 ${c.title.replace(/</g, '&lt;')}</span>`
-      : '';
-    const photoBadge = c.hasPhoto
-      ? `<span class="subj-tag" style="background:#fef3c7;color:#92400e;margin-left:3px;">📷写真つき</span>`
-      : '';
-    const safeQ = (c.q || '').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+  listEl.innerHTML = activeList.map(c => buildRecallCardItemHtml(c)).join('');
+}
+
+// ================= 🗺️ 学習範囲ヒートマップ描画＆単元詳細モーダル =================
+let currentOpenTmapUnitId = '';
+
+function setTmapSubj(subj, btnEl) {
+  tmapFilter.subj = subj;
+  document.querySelectorAll('#tmap-subj-filters .subj-chip').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderTerminalMapView();
+}
+
+function setTmapGrade(gr, btnEl) {
+  tmapFilter.grade = gr;
+  document.querySelectorAll('#tmap-grade-filters .subj-chip').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderTerminalMapView();
+}
+
+function getRecallBucketsByUnit() {
+  const byUnit = {}; // unitId -> { done: [], active: [] }
+  const unlinked = []; // cards with no matched unitId
+  recallCards.forEach(c => {
+    const uid = resolveCardUnitId(c);
+    if (uid) {
+      if (!byUnit[uid]) byUnit[uid] = { done: [], active: [] };
+      if (c.done) byUnit[uid].done.push(c);
+      else byUnit[uid].active.push(c);
+    } else {
+      unlinked.push(c);
+    }
+  });
+  return { byUnit, unlinked };
+}
+
+function renderTerminalMapView() {
+  const master = getActiveCurriculumMaster();
+  const verLabel = getActiveMapVersionLabel();
+  const verBadge = document.getElementById('tmap-ver-badge');
+  if (verBadge) verBadge.innerText = `マップ定義 ${verLabel}（${master.length}単元）`;
+
+  const defInfo = document.getElementById('tmap-def-info');
+  const resetBtn = document.getElementById('btn-reset-map-def');
+  const isCustom = !!(customMapOverride && customMapOverride.baseBuiltInVersion === BUILT_IN_MAP_VERSION);
+  if (defInfo) {
+    defInfo.innerText = isCustom
+      ? `カスタム更新マップ v${customMapOverride.version || 'カスタム'}（全${master.length}単元・${customMapOverride.updatedAt || ''}反映）`
+      : `標準内蔵マップ v${BUILT_IN_MAP_VERSION}（全${master.length}単元）`;
+  }
+  if (resetBtn) resetBtn.classList.toggle('hidden', !isCustom);
+
+  const buckets = getRecallBucketsByUnit();
+  const levels = (unitMapState && unitMapState.levels) ? unitMapState.levels : {};
+  const prereqAlerts = (unitMapState && unitMapState.prereqAlerts) ? unitMapState.prereqAlerts : [];
+
+  // 1. 教科別サマリー（5階層テストLv.4以上 ＆ リコール定着数）
+  const subjects = ['数学', '英語', '国語', '理科', '社会'];
+  const sumCardsHtml = subjects.map(subj => {
+    const sUnits = master.filter(u => u.subject === subj);
+    const lv4Plus = sUnits.filter(u => ['4', '5'].includes(levels[u.id])).length;
+    const rcDoneSubj = recallCards.filter(c => c.subj === subj && c.done).length;
     return `
-      <div class="recall-card-item ${isDone ? 'is-done' : ''}">
-        <div class="recall-card-top">
-          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;">
-            <span class="subj-tag">${c.subj}</span>${titleBadge}${photoBadge}
-            <span style="font-size:0.7rem;color:var(--muted);margin-left:4px;">${c.date || ''}</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:5px;">
-            ${statusBadge}
-            <button type="button" style="border:1px solid #cbd5e1;background:#ffffff;border-radius:6px;padding:2px 6px;color:#334155;cursor:pointer;font-size:0.72rem;font-weight:bold;" onclick="editRecallCard('${c.id}')" title="問題・答えを編集">✏️</button>
-            <button type="button" style="border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.82rem;" onclick="deleteRecallCard('${c.id}')" title="削除">🗑</button>
-          </div>
-        </div>
-        <div class="recall-q">❓ ${safeQ}</div>
-        <div data-open="0" onclick="toggleRecallStockAnswer(this, '${c.id}')">
-          <div class="recall-a-hidden">
-            👀 タップして「答え${c.hasPhoto ? '（📷写真）' : ''}」を表示する
-          </div>
-        </div>
+      <div class="tmap-sum-card">
+        <div class="tmap-sum-lbl">${subj}（全${sUnits.length}）</div>
+        <div class="tmap-sum-val">Lv4+ ${lv4Plus} <span style="font-size:0.68rem;color:var(--muted);">/ ${sUnits.length}</span></div>
+        <div style="font-size:0.68rem;font-weight:bold;color:#0f766e;">🧠リコール定着 ${rcDoneSubj}問</div>
       </div>
     `;
   }).join('');
+
+  const totalDoneRecalls = recallCards.filter(c => c.done).length;
+  const totalLv4Plus = master.filter(u => ['4', '5'].includes(levels[u.id])).length;
+  const totalCardHtml = `
+    <div class="tmap-sum-card accent">
+      <div class="tmap-sum-lbl" style="color:#0f766e;">🏆 総積み上げ実績</div>
+      <div class="tmap-sum-val" style="color:#0f766e;">🧠 ${totalDoneRecalls}問 定着</div>
+      <div style="font-size:0.68rem;font-weight:bold;color:#1e3a8a;">5階層Lv4+：${totalLv4Plus}/${master.length}単元</div>
+    </div>
+  `;
+  const sumGrid = document.getElementById('tmap-summary-grid');
+  if (sumGrid) sumGrid.innerHTML = sumCardsHtml + totalCardHtml;
+
+  // 2. フィルタリングして単元ヒートマップ描画
+  const onlyRecall = document.getElementById('tmap-only-recall-chk') && document.getElementById('tmap-only-recall-chk').checked;
+  const filteredUnits = master.filter(u => {
+    if (tmapFilter.subj !== 'ALL' && u.subject !== tmapFilter.subj) return false;
+    if (tmapFilter.grade !== 'ALL' && !String(u.grade || '').includes(tmapFilter.grade)) return false;
+    if (onlyRecall) {
+      const b = buckets.byUnit[u.id];
+      if (!b || (b.done.length === 0 && b.active.length === 0)) return false;
+    }
+    return true;
+  });
+
+  const gridEl = document.getElementById('tmap-unit-grid');
+  if (filteredUnits.length === 0) {
+    gridEl.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--muted);font-size:0.8rem;background:#f8fafc;border-radius:12px;">条件に一致する単元がありません。</div>`;
+  } else {
+    gridEl.innerHTML = filteredUnits.map(u => {
+      const lvCode = levels[u.id] || '0';
+      const lvInfo = TMAP_LEVELS[lvCode] || TMAP_LEVELS['0'];
+      const b = buckets.byUnit[u.id] || { done: [], active: [] };
+      const hasDoneStack = b.done.length > 0;
+      const isWarn = prereqAlerts.includes(u.id);
+
+      let rcChips = '';
+      if (b.done.length > 0) rcChips += `<span class="tmap-rc-done-chip">🧠定着 ${b.done.length}</span>`;
+      if (b.active.length > 0) rcChips += `<span class="tmap-rc-act-chip">🔥${b.active.length}</span>`;
+
+      return `
+        <div class="tmap-tile ${lvInfo.cls} ${hasDoneStack ? 'has-rc-stack' : ''} ${isWarn ? 'prereq-warn' : ''}" onclick="openTmapUnitModal('${u.id}')">
+          <div>
+            <div class="tmap-tile-top">
+              <span>${u.id} (${u.grade})</span>
+              <span class="tmap-exam-tag">${u.exam_type || '標準'}</span>
+            </div>
+            <div class="tmap-tile-title">${u.title.replace(/</g, '&lt;')}</div>
+          </div>
+          <div class="tmap-tile-btm">
+            <span>${lvInfo.short} ${lvInfo.name}</span>
+            <div style="display:flex;gap:3px;align-items:center;">${rcChips}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 3. 単元未設定の覚えた済カード保護ボックス
+  const unlinkedDoneOrAll = buckets.unlinked.filter(c => {
+    if (tmapFilter.subj !== 'ALL' && c.subj !== tmapFilter.subj) return false;
+    return !!c.done;
+  });
+  const unlinkedWrap = document.getElementById('tmap-unlinked-wrap');
+  const unlinkedCnt = document.getElementById('tmap-unlinked-cnt');
+  const unlinkedList = document.getElementById('tmap-unlinked-list');
+  if (unlinkedWrap && unlinkedList) {
+    if (unlinkedDoneOrAll.length === 0) {
+      unlinkedWrap.classList.add('hidden');
+    } else {
+      unlinkedWrap.classList.remove('hidden');
+      if (unlinkedCnt) unlinkedCnt.innerText = unlinkedDoneOrAll.length;
+      unlinkedList.innerHTML = unlinkedDoneOrAll.map(c => {
+        const subjUnits = master.filter(u => u.subject === c.subj);
+        const opts = `<option value="">🗺️ 移動先の単元を選択...</option>` +
+          subjUnits.map(u => `<option value="${u.id}">[${u.id}] ${u.title}</option>`).join('');
+        return `
+          <div style="margin-bottom:8px;">
+            ${buildRecallCardItemHtml(c)}
+            <div style="display:flex;gap:6px;align-items:center;margin-top:-4px;padding:0 4px;">
+              <select class="report-input" style="font-size:0.74rem;padding:5px 8px;border-color:#cbd5e1;" onchange="assignCardToMapUnit('${c.id}', this.value)">
+                ${opts}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
 }
 
+function assignCardToMapUnit(cardId, unitId) {
+  if (!unitId) return;
+  const c = recallCards.find(x => x.id === cardId);
+  const u = getMapUnitById(unitId);
+  if (!c || !u) return;
+  c.unitId = u.id;
+  if (!c.title) c.title = u.title.split('（')[0];
+  saveTerminalExtra();
+  renderTerminalMapView();
+  alert(`「[${u.id}] ${u.title}」のタイルへカードを紐づけました！`);
+}
+
+function openTmapUnitModal(unitId) {
+  const u = getMapUnitById(unitId);
+  if (!u) return;
+  currentOpenTmapUnitId = u.id;
+  const levels = (unitMapState && unitMapState.levels) ? unitMapState.levels : {};
+  const lvCode = levels[u.id] || '0';
+  const lvInfo = TMAP_LEVELS[lvCode] || TMAP_LEVELS['0'];
+
+  const buckets = getRecallBucketsByUnit();
+  const b = buckets.byUnit[u.id] || { done: [], active: [] };
+
+  document.getElementById('tmap-modal-meta').innerText = `[${u.id}] ${u.subject}・${u.grade}（${u.term || ''}｜入試：${u.exam_type || '標準'}）`;
+  document.getElementById('tmap-modal-title').innerText = u.title;
+
+  const prereqStr = (u.prerequisites && u.prerequisites.length > 0)
+    ? u.prerequisites.map(pid => {
+        const pu = getMapUnitById(pid);
+        return pu ? `[${pu.id}] ${pu.title}` : pid;
+      }).join(' ／ ')
+    : 'なし';
+
+  const allUnitCards = [...b.done, ...b.active];
+  const cardsHtml = allUnitCards.length > 0
+    ? allUnitCards.map(c => buildRecallCardItemHtml(c)).join('')
+    : `<div style="padding:14px;text-align:center;color:var(--muted);font-size:0.78rem;background:#f8fafc;border-radius:10px;">まだこの単元に紐づいた授業リコールはありません。</div>`;
+
+  document.getElementById('tmap-modal-body').innerHTML = `
+    <div style="border-radius:11px;padding:10px 12px;margin-bottom:12px;border:1.5px solid;" class="${lvInfo.cls}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+        <span style="font-size:0.75rem;font-weight:900;">🩺 5階層テスト習熟度判定</span>
+        <span style="font-size:0.88rem;font-weight:900;">${lvInfo.short}【${lvInfo.name}】</span>
+      </div>
+      <div style="font-size:0.74rem;line-height:1.45;margin-bottom:6px;">${lvInfo.desc}</div>
+      <div style="background:rgba(255,255,255,0.82);border-radius:8px;padding:7px 9px;font-size:0.73rem;color:#1e293b;line-height:1.45;">
+        <strong>🎯 合格基準：</strong>${(u.check_criteria || '').replace(/</g, '&lt;')}<br>
+        <span style="color:var(--muted);font-size:0.69rem;">🔗 前提単元：${prereqStr.replace(/</g, '&lt;')}</span>
+      </div>
+      <div style="font-size:0.67rem;margin-top:5px;opacity:0.85;">※単元Lv.は5階層テスト結果コード（BRAINS_UNIT_MAP）を取り込むと更新されます。</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;">
+      <div style="font-size:0.86rem;font-weight:900;color:#0f766e;">
+        🧠 積み上げた授業リコール（定着 ${b.done.length} ／ 復習中 ${b.active.length}）
+      </div>
+      <button type="button" class="unlock-toggle" style="background:#ccfbf1;color:#0f766e;border-color:#5eead4;" onclick="jumpToAddRecallForUnit('${u.id}')">
+        ＋ この単元に追加
+      </button>
+    </div>
+    <div style="max-height:42vh;overflow-y:auto;padding-right:2px;">
+      ${cardsHtml}
+    </div>
+  `;
+
+  document.getElementById('tmap-unit-modal').classList.remove('hidden');
+}
+
+function closeTmapUnitModal() {
+  currentOpenTmapUnitId = '';
+  const el = document.getElementById('tmap-unit-modal');
+  if (el) el.classList.add('hidden');
+}
+
+function jumpToAddRecallForUnit(unitId) {
+  const u = getMapUnitById(unitId);
+  closeTmapUnitModal();
+  switchTerminalMode('recall');
+  if (u) {
+    document.getElementById('new-recall-subj').value = u.subject;
+    populateRecallUnitSelect(u.id);
+    onRecallUnitPick();
+    document.getElementById('new-recall-q').focus();
+  }
+}
+
+// ================= マップ定義のバージョンアップ取り込み・書き出し =================
+function applyMapDefObject(defPayload) {
+  let units = null;
+  let version = 'カスタム';
+  let aliases = {};
+  if (Array.isArray(defPayload)) {
+    units = defPayload;
+  } else if (defPayload && typeof defPayload === 'object') {
+    units = defPayload.units || defPayload.curriculumMaster || null;
+    if (defPayload.version) version = String(defPayload.version);
+    if (defPayload.aliases && typeof defPayload.aliases === 'object') aliases = defPayload.aliases;
+  }
+  if (!Array.isArray(units) || units.length === 0 || !units[0].id || !units[0].subject || !units[0].title) {
+    return false;
+  }
+  const d = new Date();
+  customMapOverride = {
+    version,
+    baseBuiltInVersion: BUILT_IN_MAP_VERSION,
+    units,
+    aliases,
+    updatedAt: `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`
+  };
+  migrateUnitMapLevelsByAliases();
+  saveTerminalExtra();
+  populateRecallUnitSelect();
+  renderTerminalMapView();
+  return units.length;
+}
+
+function applyCustomMapDefFromInput() {
+  let raw = document.getElementById('tmap-custom-def-input').value.trim();
+  if (!raw) {
+    alert('マップ定義データ（BRAINS_MAP_DEF:... または単元JSON配列）を貼り付けてください。');
+    return;
+  }
+  if (raw.includes('BRAINS_MAP_DEF:')) {
+    raw = raw.slice(raw.indexOf('BRAINS_MAP_DEF:') + 'BRAINS_MAP_DEF:'.length).trim();
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    const cnt = applyMapDefObject(parsed);
+    if (!cnt) {
+      alert('単元データ（id, subject, title を持つ配列）が見つかりませんでした。');
+      return;
+    }
+    document.getElementById('tmap-custom-def-input').value = '';
+    alert(`学習範囲マップ定義を更新しました！（全${cnt}単元）\nこれまでの習熟度Lvとリコール積み上げはすべて引き継がれています。`);
+  } catch (e) {
+    alert('JSONの解析に失敗しました：' + e.message);
+  }
+}
+
+function exportActiveMapDef() {
+  const payload = 'BRAINS_MAP_DEF:' + JSON.stringify({
+    version: getActiveMapVersionLabel().replace(/^v/, ''),
+    units: getActiveCurriculumMaster(),
+    aliases: getActiveMapAliases()
+  });
+  const inp = document.getElementById('tmap-custom-def-input');
+  if (inp) {
+    inp.value = payload;
+    inp.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    alert('現在の学習範囲マップ定義をテキスト欄に出力＆コピーしました！');
+  }
+}
+
+function resetCustomMapDef() {
+  if (!confirm('カスタム更新したマップ定義を解除し、アプリ内蔵の標準マップに戻しますか？（習熟度Lvやリコール記録は消えません）')) return;
+  customMapOverride = null;
+  saveTerminalExtra();
+  populateRecallUnitSelect();
+  renderTerminalMapView();
+}
 function renderTeacherMiniTestsInRecall() {
   const wrap = document.getElementById('recall-teacher-tests-wrap');
   const listEl = document.getElementById('pred-sets-list');
@@ -5309,7 +6048,7 @@ function renderTerminalQuizQuestion() {
           <button type="button" class="btn-judge-ok" style="font-size:0.86rem;padding:12px 8px;" onclick="judgeRecallItem('step')">⭕ 今日はOK！<br><span style="font-size:0.68rem;font-weight:normal;">(数日後にまた確認)</span></button>
         </div>
         <button type="button" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid #059669;background:#ecfdf5;color:#065f46;font-weight:900;font-size:0.84rem;cursor:pointer;" onclick="judgeRecallItem('done')">
-          👑 完璧に覚えた！（今後の復習から外す）
+          👑 完璧に覚えた！（🗺️学習マップへ積み上げ）
         </button>
       </div>
     `;
@@ -5374,6 +6113,9 @@ function judgeRecallItem(decision) {
     if (decision === 'done') {
       tqState.ok++;
       target.done = true;
+      const dNow = new Date();
+      target.doneDate = `${dNow.getMonth() + 1}/${dNow.getDate()}`;
+      if (!target.unitId) target.unitId = autoMatchUnitId(target.subj, target.title);
       target.stage = Math.max((target.stage || 0) + 1, 3);
     } else if (decision === 'step' || decision === true) {
       tqState.ok++;
@@ -5415,22 +6157,97 @@ function nextPredStep(isCorrect) {
 }
 
 // 先生からの配信コード（BRAINS_PUSH:）＆復元コード一括取り込み
+// 括弧バランスで複数コードや末尾テキストが混ざっても安全にJSON抽出するヘルパー
+function extractBalancedJsonBlocks(rawText, prefix) {
+  const results = [];
+  let searchIdx = 0;
+  while (true) {
+    const startPos = rawText.indexOf(prefix, searchIdx);
+    if (startPos === -1) break;
+    let openPos = -1;
+    let openChar = '{';
+    let closeChar = '}';
+    for (let k = startPos + prefix.length; k < rawText.length; k++) {
+      if (rawText[k] === '{') { openPos = k; openChar = '{'; closeChar = '}'; break; }
+      if (rawText[k] === '[') { openPos = k; openChar = '['; closeChar = ']'; break; }
+    }
+    if (openPos === -1) break;
+
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+    let endPos = -1;
+    for (let i = openPos; i < rawText.length; i++) {
+      const ch = rawText[i];
+      if (esc) { esc = false; continue; }
+      if (ch === '\\') { esc = true; continue; }
+      if (ch === '"') { inStr = !inStr; continue; }
+      if (!inStr) {
+        if (ch === openChar) depth++;
+        else if (ch === closeChar) {
+          depth--;
+          if (depth === 0) { endPos = i; break; }
+        }
+      }
+    }
+    if (endPos !== -1) {
+      try {
+        results.push(JSON.parse(rawText.slice(openPos, endPos + 1)));
+      } catch (e) {}
+      searchIdx = endPos + 1;
+    } else {
+      searchIdx = openPos + 1;
+    }
+  }
+  return results;
+}
+
 function importFromTeacherCode() {
   const raw = document.getElementById('terminal-inbox-textarea').value.trim();
   if (!raw) {
-    alert('先生から送られたコードを貼り付けてください。');
+    alert('取り込むコードを貼り付けてください。');
     return;
   }
   try {
     let addedRecalls = 0;
     let addedPreds = 0;
+    let updatedMapUnits = 0;
+    let updatedMapDef = 0;
     let restoredBackup = false;
 
-    // 1. BRAINS_PUSH:{...} の抽出
-    const pushIdx = raw.indexOf('BRAINS_PUSH:');
-    if (pushIdx !== -1) {
-      const jsonStart = raw.indexOf('{', pushIdx);
-      const pushObj = JSON.parse(raw.slice(jsonStart));
+    // 1. BRAINS_MAP_DEF:（学習範囲マップの定義アップデート）
+    const mapDefs = extractBalancedJsonBlocks(raw, 'BRAINS_MAP_DEF:');
+    mapDefs.forEach(md => {
+      const cnt = applyMapDefObject(md);
+      if (cnt) updatedMapDef = cnt;
+    });
+
+    // 2. BRAINS_UNIT_MAP:（5階層テスト診断結果による単元Lv更新 — リコールとは独立してLv.0〜Lv.5を更新）
+    const unitMapBlocks = extractBalancedJsonBlocks(raw, 'BRAINS_UNIT_MAP:');
+    unitMapBlocks.forEach(um => {
+      if (um && um.unitId && um.level !== undefined) {
+        const lvStr = String(um.level);
+        if (TMAP_LEVELS[lvStr]) {
+          const resolvedUnit = getMapUnitById(um.unitId);
+          const targetId = resolvedUnit ? resolvedUnit.id : um.unitId;
+          unitMapState.levels[targetId] = lvStr;
+          if (Array.isArray(um.prereqAlerts)) {
+            um.prereqAlerts.forEach(pid => {
+              if (!unitMapState.prereqAlerts.includes(pid)) unitMapState.prereqAlerts.push(pid);
+            });
+          }
+          if (lvStr !== '1a') {
+            unitMapState.prereqAlerts = unitMapState.prereqAlerts.filter(id => id !== targetId);
+          }
+          updatedMapUnits++;
+        }
+      }
+    });
+
+    // 3. BRAINS_PUSH:（授業リコール一括配信・予想問題・目標設定・一括単元Lv）
+    const pushBlocks = extractBalancedJsonBlocks(raw, 'BRAINS_PUSH:');
+    pushBlocks.forEach(pushObj => {
+      if (!pushObj || typeof pushObj !== 'object') return;
       if (pushObj.name && !studentProfile.name) {
         studentProfile.name = pushObj.name;
         if (pushObj.grade) studentProfile.grade = pushObj.grade;
@@ -5443,18 +6260,40 @@ function importFromTeacherCode() {
         if (pushObj.goal.note !== undefined) goalSettings.note = pushObj.goal.note;
         goalSettings.updatedByTeacher = pushObj.goal.date || '反映済';
       }
+      if (pushObj.unitLevels && typeof pushObj.unitLevels === 'object') {
+        Object.entries(pushObj.unitLevels).forEach(([uid, lv]) => {
+          const lvStr = String(lv);
+          if (TMAP_LEVELS[lvStr]) {
+            const resolved = getMapUnitById(uid);
+            unitMapState.levels[resolved ? resolved.id : uid] = lvStr;
+            updatedMapUnits++;
+          }
+        });
+      }
       if (Array.isArray(pushObj.recalls)) {
         pushObj.recalls.forEach(rc => {
-          const exists = recallCards.some(x => x.q === rc.q && x.date === rc.date);
+          if (!rc || !rc.q) return;
+          const exists = recallCards.some(x => x.q === rc.q && x.date === (rc.date || ''));
           if (!exists) {
+            const subj = rc.subj || '英語';
+            const title = rc.title || '';
+            let unitId = rc.unitId || '';
+            if (unitId) {
+              const uObj = getMapUnitById(unitId);
+              if (uObj) unitId = uObj.id;
+            } else if (title) {
+              unitId = autoMatchUnitId(subj, title);
+            }
             recallCards.unshift({
               id: rc.id || `rc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
               date: rc.date || '',
-              subj: rc.subj || '英語',
-              title: rc.title || '',
+              subj,
+              unitId,
+              title,
               teacher: rc.teacher || '',
               q: rc.q,
-              a: rc.a,
+              a: rc.a || '',
+              done: false,
               stage: 0,
               nextDue: Date.now(),
               missCount: 0
@@ -5480,31 +6319,40 @@ function importFromTeacherCode() {
           }
         });
       }
+    });
+
+    if (addedRecalls > 0 || addedPreds > 0 || updatedMapUnits > 0 || updatedMapDef > 0 || pushBlocks.length > 0) {
       saveTerminalExtra();
     }
 
-    // 2. BRAINS_BACKUP:{...} が含まれていれば単語進捗も復元
-    if (raw.includes('BRAINS_BACKUP:') || (pushIdx === -1 && raw.includes('{'))) {
+    // 4. BRAINS_BACKUP:{...} が含まれていれば単語進捗も復元
+    const hasOtherCode = pushBlocks.length > 0 || unitMapBlocks.length > 0 || mapDefs.length > 0;
+    if (raw.includes('BRAINS_BACKUP:') || (!hasOtherCode && raw.includes('{'))) {
       document.getElementById('import-textarea').value = raw;
       importProgress();
       restoredBackup = true;
     }
 
-    if (addedRecalls === 0 && addedPreds === 0 && !restoredBackup) {
-      alert('有効なコードが見つかりませんでした。先生から送られた全文をコピーして貼り付けてください。');
+    if (!hasOtherCode && !restoredBackup) {
+      alert('有効なコード（BRAINS_PUSH / BRAINS_UNIT_MAP / BRAINS_BACKUP / BRAINS_MAP_DEF）が見つかりませんでした。');
       return;
     }
 
     document.getElementById('terminal-inbox-textarea').value = '';
     updateTerminalBadges();
     renderRecallView();
+    renderTerminalMapView();
     renderPredictionView();
 
     if (!restoredBackup) {
-      alert(`取り込み完了！
-・授業リコール追加：${addedRecalls}問
-・予想問題セット追加：${addedPreds}件`);
+      const lines = ['取り込み完了！'];
+      if (addedRecalls > 0) lines.push(`・授業リコール追加：${addedRecalls}問`);
+      if (updatedMapUnits > 0) lines.push(`・学習マップ5階層テストLv反映：${updatedMapUnits}単元`);
+      if (addedPreds > 0) lines.push(`・予想問題セット追加：${addedPreds}件`);
+      if (updatedMapDef > 0) lines.push(`・学習マップ定義更新：全${updatedMapDef}単元`);
+      alert(lines.join('\n'));
       if (addedRecalls > 0) switchTerminalMode('recall');
+      else if (updatedMapUnits > 0 || updatedMapDef > 0) switchTerminalMode('map');
       else if (addedPreds > 0) switchTerminalMode('pred');
     }
   } catch (e) {
@@ -5520,29 +6368,37 @@ function copyUnifiedTerminalReport() {
     switchTab('stats');
     return;
   }
-  // 既存の英単語レポートJSONに、授業リコール定着率＆予想問題成績を合体させて送信！
   const baseReport = buildTeacherReportPayload();
   const marker = 'BRAINS_REPORT:';
   const idx = baseReport.indexOf(marker);
   if (idx !== -1) {
     const prefixText = baseReport.slice(0, idx);
     const obj = JSON.parse(baseReport.slice(idx + marker.length));
+    const recDone = recallCards.filter(c => !!c.done).length;
     const recMastered = recallCards.filter(c => c.done || (c.stage || 0) >= 1).length;
     obj.rc = {
       total: recallCards.length,
       mastered: recMastered,
-      weak: recallCards.filter(c => (c.missCount || 0) >= 1).slice(0, 5).map(c => [c.subj, c.q, c.missCount || 0])
+      graduated: recDone,
+      weak: recallCards.filter(c => !c.done && (c.missCount || 0) >= 1).slice(0, 5).map(c => [c.subj, c.q, c.missCount || 0])
+    };
+    const activeLevels = (unitMapState && unitMapState.levels) ? unitMapState.levels : {};
+    const nonZeroLvEntries = Object.entries(activeLevels).filter(([, lv]) => lv && lv !== '0');
+    obj.umap = {
+      ver: getActiveMapVersionLabel(),
+      lvCount: nonZeroLvEntries.length,
+      lv4Plus: nonZeroLvEntries.filter(([, lv]) => lv === '4' || lv === '5').length,
+      levels: Object.fromEntries(nonZeroLvEntries)
     };
     obj.pr = predictionSets.map(p => [p.title, p.subj, p.bestScore || 0, p.items.length, p.tries || 0]);
     obj.goal = goalSettings;
     obj.ex = examRecords.slice(0, 8).map(e => [e.date, e.type, e.title, e.total, e.ja, e.math, e.soc, e.sci, e.en, e.memo || '']);
-    const extraSummary = `授業リコール：${recMastered}/${recallCards.length}定着 ｜ 予想問題：${predictionSets.filter(p => p.tries > 0).length}/${predictionSets.length}件完了
+    const extraSummary = `授業リコール：覚えた済${recDone}問（計${recallCards.length}問） ｜ 学習マップLv4+：${obj.umap.lv4Plus}単元 ｜ 予想問題：${predictionSets.filter(p => p.tries > 0).length}/${predictionSets.length}件完了
 `;
     const finalText = prefixText.replace('--- 講師アプリ取り込みコード ---', extraSummary + '--- 講師アプリ取り込みコード ---') + marker + JSON.stringify(obj);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(finalText).then(() => {
-        alert(`「${studentProfile.grade} ${studentProfile.name}」の総合レポート（英単語＋授業リコール＋予想問題）をコピーしました！
-そのままLINEに貼り付けて先生へ送信してください。`);
+        alert(`「${studentProfile.grade} ${studentProfile.name}」の総合レポート（英単語＋リコール積み上げ＋学習マップ＋テスト記録）をコピーしました！\nそのままLINEに貼り付けて先生へ送信してください。`);
       }).catch(() => fallbackCopyText(finalText));
     } else {
       fallbackCopyText(finalText);
@@ -5554,13 +6410,14 @@ function copyUnifiedTerminalReport() {
 
 // 初期起動
 loadTerminalExtra();
+populateRecallUnitSelect();
 updateTerminalBadges();
 loadSRS();
 syncProfileInputs();
 startStudyTimeTracker();
 renderDashboard();
 renderGachiHistory();
-  renderDiagHistory();
+renderDiagHistory();
 renderCustomDeckManager();
 </script>
 </body>
