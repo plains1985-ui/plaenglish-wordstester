@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>プレインズ 学習ターミナル v7.0｜学楽塾ブレインズ 蒲生校</title>
+  <title>プレインズ 学習ターミナル v7.2｜学楽塾ブレインズ 蒲生校</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -913,6 +913,37 @@
       cursor: pointer; transition: 0.15s;
     }
     .recall-grad-banner:active { transform: scale(0.99); }
+
+    /* ================= 📌 自分ルール（絶対覚えておくマイルール帳・ブックマーク機能） ================= */
+    .btn-myrule-pin {
+      border: 1.5px solid #cbd5e1; background: #ffffff; color: #64748b;
+      border-radius: 6px; padding: 2px 7px; font-size: 0.7rem; font-weight: bold;
+      cursor: pointer; transition: 0.15s; white-space: nowrap;
+    }
+    .btn-myrule-pin.active {
+      border-color: #f59e0b; background: #fef3c7; color: #b45309;
+      box-shadow: 0 1px 4px rgba(245, 158, 11, 0.25);
+    }
+    .recall-card-item.is-myrule {
+      border-color: #fbbf24; background: linear-gradient(to right, #fffbeb 0%, #ffffff 35%);
+    }
+    .myrule-note-strip {
+      background: #fef3c7; border-left: 3.5px solid #f59e0b; border-radius: 0 7px 7px 0;
+      padding: 6px 9px; margin: 4px 0 7px; font-size: 0.78rem; color: #92400e;
+      font-weight: bold; line-height: 1.4; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .myrules-book-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b; border-radius: 14px; padding: 12px 13px; margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.14);
+    }
+    .myrules-book-hdr {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .tmap-rc-rule-chip {
+      background: #fef3c7; color: #b45309; border: 1px solid #f59e0b;
+      padding: 1px 5px; border-radius: 99px; font-size: 0.6rem; font-weight: 900; white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -922,7 +953,7 @@
   <div id="home-screen">
     <div class="header-wrap">
       <div class="school-tag">学楽塾ブレインズ 蒲生校 生徒情報ターミナル</div>
-      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.0</span></h1>
+      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.2</span></h1>
     </div>
 
     <!-- 大モード切り替えバー（英単語 / リコール / 学習マップ / テスト・目標 / 連携・報告） -->
@@ -1378,9 +1409,41 @@
           <img id="new-recall-photo-preview" class="recall-photo-thumb hidden" alt="プレビュー">
         </div>
 
+        <div style="margin-top:8px;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:8px 10px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:900;color:#b45309;cursor:pointer;">
+            <input type="checkbox" id="new-recall-myrule-chk" onchange="document.getElementById('new-recall-myrule-note-wrap').classList.toggle('hidden', !this.checked)">
+            📌 最初から「自分ルール（絶対覚える鉄則）」にもブックマーク登録する
+          </label>
+          <div id="new-recall-myrule-note-wrap" class="hidden" style="margin-top:6px;">
+            <input type="text" id="new-recall-myrule-note" style="margin:0;padding:7px 9px;background:#ffffff;border-color:#fcd34d;" placeholder="自分ルール一言メモ（例：前置詞の後ろは絶対〜ing！／移項したら符号を逆に！）">
+          </div>
+        </div>
+
         <button type="button" class="btn-save-custom" style="width:100%;background:#0d9488;margin-top:10px;padding:12px;" onclick="addStudentRecallCard()">
           ＋ この内容でリコールカードを追加する
         </button>
+      </div>
+
+      <!-- 📌 自分ルール帳（テスト直前に見返す鉄則ブックマーク：覚えた済になっても消えずに常駐） -->
+      <div class="myrules-book-box" id="myrules-book-box">
+        <div class="myrules-book-hdr" onclick="toggleMyRulesBookExpand()" style="cursor:pointer;">
+          <div>
+            <div style="font-size:0.9rem;font-weight:900;color:#92400e;display:flex;align-items:center;gap:5px;">
+              <span>📌 自分ルール帳（絶対覚える鉄則）</span>
+              <span style="background:#f59e0b;color:#ffffff;font-size:0.72rem;padding:1px 8px;border-radius:99px;" id="myrules-cnt-badge">0件</span>
+            </div>
+            <div style="font-size:0.71rem;color:#78350f;margin-top:2px;">
+              先生のリコールや自分のカードから「📌ルール」を押すと、「覚えた済」にした後もここに常駐してテスト直前に見返せます！
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;" onclick="event.stopPropagation()">
+            <button type="button" id="btn-quiz-myrules" class="unlock-toggle" style="background:#f59e0b;color:#ffffff;border-color:#d97706;padding:6px 9px;" onclick="startRecallQuiz('myrules')" disabled>⚡ ルール総確認</button>
+            <button type="button" id="btn-toggle-myrules-list" class="unlock-toggle" style="background:#ffffff;color:#92400e;border-color:#fcd34d;padding:6px 8px;" onclick="toggleMyRulesBookExpand()">開く ▾</button>
+          </div>
+        </div>
+        <div id="myrules-book-list-wrap" class="hidden" style="margin-top:10px;border-top:1.5px dashed #fcd34d;padding-top:10px;">
+          <div id="myrules-book-list"></div>
+        </div>
       </div>
 
       <!-- 覚えた済カードはここから卒業して学習マップへ積み上がる案内バナー -->
@@ -4539,10 +4602,23 @@ function buildTeacherReportPayload() {
 直近の学習時間：${timeLines}${gachiHistory.length > 0 ? '\n最新ガチテスト：' + gachiHistory[gachiHistory.length - 1].scopeLabel + ' ' + gachiHistory[gachiHistory.length - 1].acc + '%（' + gachiHistory[gachiHistory.length - 1].perfect + '/' + gachiHistory[gachiHistory.length - 1].total + '問）' : ''}
 --- 講師アプリ取り込みコード ---`;
 
+  const activeLevels = (typeof unitMapState !== 'undefined' && unitMapState && unitMapState.levels) ? unitMapState.levels : {};
+  const nonZeroLvEntries = Object.entries(activeLevels).filter(([, lv]) => lv && lv !== '0');
+  const umapSummary = {
+    ver: typeof getActiveMapVersionLabel === 'function' ? getActiveMapVersionLabel() : 'v1.0',
+    lvCount: nonZeroLvEntries.length,
+    lv4Plus: nonZeroLvEntries.filter(([, lv]) => lv === '4' || lv === '5').length,
+    levels: Object.fromEntries(nonZeroLvEntries)
+  };
+
   // LINEの1吹き出し上限（約4,500字）に必ず収まるように自動調整
   let maxSrsForLine = 9999;
+  let maxRcItems = 30;
   let fullText = '';
   while (true) {
+    const rcPayload = (typeof buildCompactRecallReportObj === 'function')
+      ? buildCompactRecallReportObj(maxRcItems)
+      : { total: 0, mastered: 0, graduated: 0, items: [], weak: [] };
     const jsonObj = {
       v: 25,
       type: 'student_report',
@@ -4558,11 +4634,21 @@ function buildTeacherReportPayload() {
       u: unitSummary,
       w: weakTop10,
       g: gachiHistory.slice(-10),
+      rc: rcPayload,
+      umap: umapSummary,
+      pr: (typeof predictionSets !== 'undefined' ? predictionSets : []).map(p => [p.title, p.subj, p.bestScore || 0, p.items.length, p.tries || 0]),
+      goal: (typeof goalSettings !== 'undefined' ? goalSettings : undefined),
+      ex: (typeof examRecords !== 'undefined' ? examRecords : []).slice(0, 8).map(e => [e.date, e.type, e.title, e.total, e.ja, e.math, e.soc, e.sci, e.en, e.memo || '']),
       pak: buildCompactBackupObj(maxSrsForLine)
     };
     fullText = `${headerText}\nBRAINS_REPORT:${JSON.stringify(jsonObj)}`;
-    if (fullText.length <= 4400 || maxSrsForLine <= 40) break;
-    maxSrsForLine = Math.floor(maxSrsForLine * 0.65);
+    if (fullText.length <= 4400 || (maxSrsForLine <= 30 && maxRcItems <= 10)) break;
+    if (maxSrsForLine > 60) {
+      maxSrsForLine = Math.floor(maxSrsForLine * 0.6);
+    } else {
+      maxRcItems = Math.max(10, maxRcItems - 5);
+      maxSrsForLine = 30;
+    }
   }
 
   return fullText;
@@ -5129,6 +5215,128 @@ function clearPendingRecallPhoto() {
   prev.classList.add('hidden');
 }
 
+
+// ================= リコール作成元タグ（👨‍🏫講師配信 / ✏️生徒自作）＆ 問題の質スコア判定 =================
+function getRecallOrigin(c) {
+  if (!c) return 'student';
+  if (c.origin === 'teacher' || c.origin === 'student') return c.origin;
+  return (c.teacher && String(c.teacher).trim().length > 0) ? 'teacher' : 'student';
+}
+
+function evaluateRecallQuality(c) {
+  if (!c) return { score: 1, label: '★1 要具体化', reason: '問題が空です' };
+  const q = String(c.q || '').trim();
+  const a = String(c.a || '').trim();
+  const hasRealAns = (a.length >= 2 && a !== '（添付したノート・板書写真を確認）') || !!c.hasPhoto;
+  // 単語名・単元名だけ（例：「動名詞」「一次関数」）で問いになっていないケースを検出
+  const asksQuestion = /[？\?]|とは|何|なに|なぜ|理由|どう|どの|どれ|いつ|どこ|だれ|誰|違い|区別|公式|条件|意味|英語|日本語|訳|書き|答え|求め|計算|説明|言え|挙げ|選び|変化|活用|法則|特徴|ポイント|[〜~]|[（\(][　\s]*[）\)]/.test(q);
+
+  if (q.length < 6 || (!asksQuestion && q.length < 13) || !hasRealAns) {
+    return {
+      score: 1,
+      label: '★1 メモ型',
+      reason: '「〜はどう書く？」「〜の公式は？」のように何を答える問題かまで書くと定着率が上がります'
+    };
+  }
+
+  const deepAsk = /なぜ|理由|違い|区別|どう|どのよう|条件|注意点|ポイント|見分け|仕組み|根拠|説明|公式|書き換え/.test(q);
+  const richAns = a.length >= 18 || a.includes('\n') || !!c.hasPhoto;
+  const hasUnit = !!resolveCardUnitId(c);
+
+  if ((deepAsk && (richAns || hasUnit)) || (q.length >= 14 && richAns && hasUnit)) {
+    return {
+      score: 3,
+      label: '★★★ 良問',
+      reason: '問いが具体的で解説・単元紐づけもバッチリな良問です！'
+    };
+  }
+  return {
+    score: 2,
+    label: '★★ 標準',
+    reason: '一問一答としてしっかり機能する問題です'
+  };
+}
+
+function buildCompactRecallReportObj(maxItems = 30) {
+  const byOrigin = {
+    teacher: { total: 0, done: 0, missTotal: 0 },
+    student: { total: 0, done: 0, missTotal: 0 }
+  };
+  const studentQuality = { s3: 0, s2: 0, s1: 0 };
+  const allQuality = { s3: 0, s2: 0, s1: 0 };
+
+  recallCards.forEach(c => {
+    const orig = getRecallOrigin(c);
+    const bucket = byOrigin[orig] || byOrigin.student;
+    bucket.total++;
+    if (c.done) bucket.done++;
+    bucket.missTotal += (c.missCount || 0);
+
+    const qInfo = evaluateRecallQuality(c);
+    const qKey = qInfo.score === 3 ? 's3' : (qInfo.score === 2 ? 's2' : 's1');
+    allQuality[qKey]++;
+    if (orig === 'student') studentQuality[qKey]++;
+  });
+
+  // つまずきが多い順 → 未完了優先 → 新しい順でソートして講師ダッシュボードへ送信
+  const sorted = [...recallCards].sort((a, b) => {
+    if ((b.missCount || 0) !== (a.missCount || 0)) return (b.missCount || 0) - (a.missCount || 0);
+    if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+    return 0;
+  });
+
+  // 自分ルール登録カードやミスが多いカードを優先して講師レポートに含める
+  sorted.sort((a, b) => {
+    if ((b.missCount || 0) !== (a.missCount || 0)) return (b.missCount || 0) - (a.missCount || 0);
+    if (!!b.myRule !== !!a.myRule) return b.myRule ? 1 : -1;
+    if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+    return 0;
+  });
+
+  const items = sorted.slice(0, maxItems).map(c => {
+    const origCode = getRecallOrigin(c) === 'teacher' ? 'T' : 'S';
+    const uid = resolveCardUnitId(c) || '';
+    const qScore = evaluateRecallQuality(c).score;
+    const shortQ = String(c.q || '').slice(0, 90);
+    const shortA = String(c.a || '').slice(0, 90);
+    return [
+      origCode,               // 0: 'T' (講師配信) | 'S' (生徒自作)
+      c.subj || '英語',       // 1: 教科
+      uid,                    // 2: 学習マップ単元ID
+      (c.title || '').slice(0, 30), // 3: 単元タイトル
+      shortQ,                 // 4: 問題文
+      shortA,                 // 5: 答え（短縮）
+      c.missCount || 0,       // 6: つまずき（ミス）回数
+      c.done ? 1 : 0,         // 7: 覚えた済フラグ
+      qScore,                 // 8: 問題の質スコア (1|2|3)
+      c.date || '',           // 9: 作成・配信日
+      c.tryCount || 0,        // 10: 演習回数
+      c.myRule ? 1 : 0,       // 11: 📌自分ルール登録フラグ
+      (c.myRuleNote || '').slice(0, 50) // 12: 自分ルール一言メモ
+    ];
+  });
+
+  const recDone = recallCards.filter(c => !!c.done).length;
+  const recMastered = recallCards.filter(c => c.done || (c.stage || 0) >= 1).length;
+  const myRuleCount = recallCards.filter(c => !!c.myRule).length;
+
+  return {
+    total: recallCards.length,
+    mastered: recMastered,
+    graduated: recDone,
+    myRuleCount,
+    byOrigin,
+    quality: studentQuality,
+    allQuality,
+    items,
+    weak: recallCards
+      .filter(c => (c.missCount || 0) >= 1)
+      .sort((a, b) => (b.missCount || 0) - (a.missCount || 0))
+      .slice(0, 8)
+      .map(c => [c.subj, c.q, c.missCount || 0, getRecallOrigin(c) === 'teacher' ? 'T' : 'S', resolveCardUnitId(c) || ''])
+  };
+}
+
 function populateRecallUnitSelect(selectedUnitId = '') {
   const subjEl = document.getElementById('new-recall-subj');
   const unitSel = document.getElementById('new-recall-unit');
@@ -5200,6 +5408,11 @@ async function addStudentRecallCard() {
     unitId = autoMatchUnitId(subj, title);
   }
 
+  const ruleChkEl = document.getElementById('new-recall-myrule-chk');
+  const ruleNoteEl = document.getElementById('new-recall-myrule-note');
+  const myRule = !!(ruleChkEl && ruleChkEl.checked);
+  const myRuleNote = (myRule && ruleNoteEl) ? ruleNoteEl.value.trim() : '';
+
   if (existingCard) {
     existingCard.subj = subj;
     existingCard.unitId = unitId;
@@ -5207,6 +5420,8 @@ async function addStudentRecallCard() {
     existingCard.q = q;
     existingCard.a = a || (hasPhoto ? '（添付したノート・板書写真を確認）' : '');
     existingCard.hasPhoto = hasPhoto;
+    existingCard.myRule = myRule;
+    existingCard.myRuleNote = myRuleNote;
     if (hasNewPhoto) {
       await saveRecallPhotoBlob(existingCard.id, pendingRecallPhotoDataUrl);
     }
@@ -5220,6 +5435,7 @@ async function addStudentRecallCard() {
     }
     recallCards.unshift({
       id: newId,
+      origin: 'student',
       date: dateStr,
       subj,
       unitId,
@@ -5228,16 +5444,23 @@ async function addStudentRecallCard() {
       q,
       a: a || '（添付したノート・板書写真を確認）',
       hasPhoto,
+      myRule,
+      myRuleNote,
       done: false,
       stage: 0,
       nextDue: Date.now(),
-      missCount: 0
+      missCount: 0,
+      tryCount: 0
     });
   }
 
   saveTerminalExtra();
   if (titleEl) titleEl.value = '';
   if (unitSel) unitSel.value = '';
+  if (ruleChkEl) ruleChkEl.checked = false;
+  if (ruleNoteEl) ruleNoteEl.value = '';
+  const rnWrap = document.getElementById('new-recall-myrule-note-wrap');
+  if (rnWrap) rnWrap.classList.add('hidden');
   onRecallUnitPick();
   document.getElementById('new-recall-q').value = '';
   document.getElementById('new-recall-a').value = '';
@@ -5262,6 +5485,12 @@ async function editRecallCard(cardId) {
   if (titleEl) titleEl.value = c.title || '';
   document.getElementById('new-recall-q').value = c.q || '';
   document.getElementById('new-recall-a').value = (c.a === '（添付したノート・板書写真を確認）') ? '' : (c.a || '');
+  const ruleChkEl = document.getElementById('new-recall-myrule-chk');
+  const ruleNoteEl = document.getElementById('new-recall-myrule-note');
+  const rnWrap = document.getElementById('new-recall-myrule-note-wrap');
+  if (ruleChkEl) ruleChkEl.checked = !!c.myRule;
+  if (ruleNoteEl) ruleNoteEl.value = c.myRuleNote || '';
+  if (rnWrap) rnWrap.classList.toggle('hidden', !c.myRule);
   clearPendingRecallPhoto();
   if (c.hasPhoto) {
     const dataUrl = await getRecallPhotoBlob(c.id);
@@ -5303,10 +5532,13 @@ function setRecallCardStatus(cardId, action) {
     c.done = true;
     c.doneDate = `${d.getMonth() + 1}/${d.getDate()}`;
     c.stage = Math.max(c.stage || 0, 3);
+    c.tryCount = (c.tryCount || 0) + 1;
     if (!c.unitId) c.unitId = autoMatchUnitId(c.subj, c.title);
   } else {
     c.done = false;
     c.stage = 0;
+    c.missCount = (c.missCount || 0) + 1;
+    c.tryCount = (c.tryCount || 0) + 1;
     c.nextDue = Date.now();
   }
   saveTerminalExtra();
@@ -5370,13 +5602,80 @@ async function toggleRecallStockAnswer(wrapEl, cardId) {
   `;
 }
 
+
+let isMyRulesBookExpanded = false;
+
+function toggleMyRulesBookExpand() {
+  isMyRulesBookExpanded = !isMyRulesBookExpanded;
+  const wrap = document.getElementById('myrules-book-list-wrap');
+  const btn = document.getElementById('btn-toggle-myrules-list');
+  if (wrap) wrap.classList.toggle('hidden', !isMyRulesBookExpanded);
+  if (btn) btn.innerText = isMyRulesBookExpanded ? '閉じる ▴' : '開く ▾';
+}
+
+function toggleRecallMyRule(cardId, fromQuiz = false) {
+  const c = recallCards.find(x => x.id === cardId);
+  if (!c) return;
+  if (c.myRule) {
+    if (!confirm('このカードの「📌 自分ルール」登録を解除しますか？（カード自体は消えません）')) return;
+    c.myRule = false;
+  } else {
+    c.myRule = true;
+    const defaultHint = c.myRuleNote || '';
+    const note = prompt(
+      '📌「自分ルール帳」に登録します！\nテスト直前に見返したい「自分なりの鉄則メモ」があれば入力してください（空欄のままOKでも登録できます）：',
+      defaultHint
+    );
+    if (note !== null) {
+      c.myRuleNote = note.trim();
+    }
+    isMyRulesBookExpanded = true;
+  }
+  saveTerminalExtra();
+  if (fromQuiz) {
+    const qBtn = document.getElementById('tq-myrule-btn');
+    if (qBtn) {
+      qBtn.classList.toggle('active', !!c.myRule);
+      qBtn.innerHTML = c.myRule ? '📌 自分ルール登録済（タップで解除）' : '📌 これを「自分ルール」にブックマーク登録する';
+    }
+  } else {
+    renderRecallView();
+    renderTerminalMapView();
+    if (currentOpenTmapUnitId) openTmapUnitModal(currentOpenTmapUnitId);
+  }
+}
+
+function editRecallMyRuleNote(cardId) {
+  const c = recallCards.find(x => x.id === cardId);
+  if (!c) return;
+  const note = prompt('📌 自分ルールの一言メモを編集：', c.myRuleNote || '');
+  if (note === null) return;
+  c.myRuleNote = note.trim();
+  saveTerminalExtra();
+  renderRecallView();
+  renderTerminalMapView();
+  if (currentOpenTmapUnitId) openTmapUnitModal(currentOpenTmapUnitId);
+}
+
 function buildRecallCardItemHtml(c) {
   const isDone = !!c.done;
+  const isRule = !!c.myRule;
+  const orig = getRecallOrigin(c);
+  const qInfo = evaluateRecallQuality(c);
   const resolvedUid = resolveCardUnitId(c);
   const unitObj = resolvedUid ? getMapUnitById(resolvedUid) : null;
   const statusBadge = isDone
     ? `<span class="status-pill pill-clear">✅ 覚えた済${c.doneDate ? ' (' + c.doneDate + ')' : ''}</span>`
     : `<span class="stage-badge">🔥 復習中 (Lv.${c.stage || 0})</span>`;
+  const originBadge = orig === 'teacher'
+    ? `<span class="recall-title-pill" style="background:#dbeafe;color:#1e40af;border-color:#93c5fd;">👨‍🏫講師</span>`
+    : `<span class="recall-title-pill" style="background:#fae8ff;color:#86198f;border-color:#f0abfc;">✏️自作</span>`;
+  const qualityBadge = orig === 'student'
+    ? `<span class="recall-title-pill" title="${qInfo.reason}" style="background:${qInfo.score === 3 ? '#dcfce7' : (qInfo.score === 1 ? '#fee2e2' : '#f1f5f9')};color:${qInfo.score === 3 ? '#166534' : (qInfo.score === 1 ? '#991b1b' : '#475569')};border-color:${qInfo.score === 3 ? '#86efac' : (qInfo.score === 1 ? '#fca5a5' : '#cbd5e1')};">${qInfo.label}</span>`
+    : '';
+  const missBadge = (c.missCount || 0) > 0
+    ? `<span class="recall-title-pill" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca;">つまずき${c.missCount}回</span>`
+    : '';
   const unitBadge = unitObj
     ? `<span class="recall-title-pill" style="background:#eef2ff;color:#3730a3;border-color:#c7d2fe;">🗺️ ${unitObj.id}</span>`
     : '';
@@ -5386,20 +5685,28 @@ function buildRecallCardItemHtml(c) {
   const photoBadge = c.hasPhoto
     ? `<span class="subj-tag" style="background:#fef3c7;color:#92400e;margin-left:3px;">📷写真つき</span>`
     : '';
+  const ruleNoteHtml = isRule
+    ? `<div class="myrule-note-strip">
+         <span>📌 自分ルール${c.myRuleNote ? '：' + c.myRuleNote.replace(/</g, '&lt;') : '（絶対覚える鉄則として登録中）'}</span>
+         <button type="button" style="border:none;background:rgba(255,255,255,0.75);color:#92400e;border-radius:5px;padding:2px 6px;font-size:0.68rem;font-weight:bold;cursor:pointer;white-space:nowrap;" onclick="editRecallMyRuleNote('${c.id}')">✎メモ</button>
+       </div>`
+    : '';
   const safeQ = (c.q || '').replace(/</g, '&lt;').replace(/\n/g, '<br>');
   return `
-    <div class="recall-card-item ${isDone ? 'is-done' : ''}">
+    <div class="recall-card-item ${isDone ? 'is-done' : ''} ${isRule ? 'is-myrule' : ''}">
       <div class="recall-card-top">
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;">
-          <span class="subj-tag">${c.subj}</span>${unitBadge}${titleBadge}${photoBadge}
+          <span class="subj-tag">${c.subj}</span>${originBadge}${unitBadge}${titleBadge}${qualityBadge}${missBadge}${photoBadge}
           <span style="font-size:0.7rem;color:var(--muted);margin-left:4px;">${c.date || ''}</span>
         </div>
-        <div style="display:flex;align-items:center;gap:5px;">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button type="button" class="btn-myrule-pin ${isRule ? 'active' : ''}" onclick="toggleRecallMyRule('${c.id}')" title="自分ルール帳へブックマーク登録／解除">${isRule ? '📌ルール済' : '📌ルール'}</button>
           ${statusBadge}
           <button type="button" style="border:1px solid #cbd5e1;background:#ffffff;border-radius:6px;padding:2px 6px;color:#334155;cursor:pointer;font-size:0.72rem;font-weight:bold;" onclick="editRecallCard('${c.id}')" title="問題・答えを編集">✏️</button>
           <button type="button" style="border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.82rem;" onclick="deleteRecallCard('${c.id}')" title="削除">🗑</button>
         </div>
       </div>
+      ${ruleNoteHtml}
       <div class="recall-q">❓ ${safeQ}</div>
       <div data-open="0" onclick="toggleRecallStockAnswer(this, '${c.id}')">
         <div class="recall-a-hidden">
@@ -5410,8 +5717,38 @@ function buildRecallCardItemHtml(c) {
   `;
 }
 
+function renderMyRulesBookSection() {
+  const allRules = recallCards.filter(c => !!c.myRule);
+  const filteredRules = recallSubjFilter === 'ALL'
+    ? allRules
+    : allRules.filter(c => c.subj === recallSubjFilter);
+
+  const badgeEl = document.getElementById('myrules-cnt-badge');
+  if (badgeEl) badgeEl.innerText = `${allRules.length}件`;
+
+  const quizBtn = document.getElementById('btn-quiz-myrules');
+  if (quizBtn) {
+    quizBtn.disabled = allRules.length === 0;
+    quizBtn.innerText = allRules.length > 0 ? `⚡ ルール総確認(${allRules.length})` : '⚡ ルール総確認';
+  }
+
+  const wrap = document.getElementById('myrules-book-list-wrap');
+  const toggleBtn = document.getElementById('btn-toggle-myrules-list');
+  if (wrap) wrap.classList.toggle('hidden', !isMyRulesBookExpanded);
+  if (toggleBtn) toggleBtn.innerText = isMyRulesBookExpanded ? '閉じる ▴' : `開く(${filteredRules.length}) ▾`;
+
+  const listEl = document.getElementById('myrules-book-list');
+  if (!listEl) return;
+  if (filteredRules.length === 0) {
+    listEl.innerHTML = `<div style="padding:12px;text-align:center;font-size:0.78rem;color:#92400e;background:rgba(255,255,255,0.7);border-radius:10px;line-height:1.45;">まだこの教科の「自分ルール」はありません。<br>先生から届いたリコールや自分のカードの右上にある <strong>「📌ルール」</strong> ボタンを押すとここに登録されます！</div>`;
+    return;
+  }
+  listEl.innerHTML = filteredRules.map(c => buildRecallCardItemHtml(c)).join('');
+}
+
 function renderRecallView() {
   renderTeacherMiniTestsInRecall();
+  renderMyRulesBookSection();
   const due = getDueRecallCards();
   document.getElementById('recall-due-badge').innerText = `要復習 ${due.length}問`;
   const btn = document.getElementById('btn-start-recall-quiz');
@@ -5550,6 +5887,8 @@ function renderTerminalMapView() {
       const isWarn = prereqAlerts.includes(u.id);
 
       let rcChips = '';
+      const ruleCntInUnit = [...b.done, ...b.active].filter(x => !!x.myRule).length;
+      if (ruleCntInUnit > 0) rcChips += `<span class="tmap-rc-rule-chip">📌${ruleCntInUnit}</span>`;
       if (b.done.length > 0) rcChips += `<span class="tmap-rc-done-chip">🧠定着 ${b.done.length}</span>`;
       if (b.active.length > 0) rcChips += `<span class="tmap-rc-act-chip">🔥${b.active.length}</span>`;
 
@@ -5959,7 +6298,9 @@ let tqState = { type: 'recall', items: [], idx: 0, ok: 0, predIdx: -1 };
 
 function startRecallQuiz(scope) {
   let pool = [];
-  if (scope === 'all') {
+  if (scope === 'myrules') {
+    pool = recallCards.filter(c => !!c.myRule);
+  } else if (scope === 'all') {
     const activeOnly = recallCards.filter(c => !c.done);
     pool = activeOnly.length > 0 ? activeOnly : [...recallCards];
   } else {
@@ -6047,8 +6388,11 @@ function renderTerminalQuizQuestion() {
           <button type="button" class="btn-judge-ng" style="font-size:0.86rem;padding:12px 8px;" onclick="judgeRecallItem('retry')">🔄 もう1回やる<br><span style="font-size:0.68rem;font-weight:normal;">(要復習に残す)</span></button>
           <button type="button" class="btn-judge-ok" style="font-size:0.86rem;padding:12px 8px;" onclick="judgeRecallItem('step')">⭕ 今日はOK！<br><span style="font-size:0.68rem;font-weight:normal;">(数日後にまた確認)</span></button>
         </div>
-        <button type="button" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid #059669;background:#ecfdf5;color:#065f46;font-weight:900;font-size:0.84rem;cursor:pointer;" onclick="judgeRecallItem('done')">
+        <button type="button" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid #059669;background:#ecfdf5;color:#065f46;font-weight:900;font-size:0.84rem;cursor:pointer;margin-bottom:8px;" onclick="judgeRecallItem('done')">
           👑 完璧に覚えた！（🗺️学習マップへ積み上げ）
+        </button>
+        <button type="button" id="tq-myrule-btn" class="btn-myrule-pin ${cur.myRule ? 'active' : ''}" style="width:100%;padding:9px;border-radius:10px;font-size:0.8rem;" onclick="toggleRecallMyRule('${cur.id}', true)">
+          ${cur.myRule ? '📌 自分ルール登録済（タップで解除）' : '📌 これを「自分ルール」にブックマーク登録する'}
         </button>
       </div>
     `;
@@ -6110,6 +6454,7 @@ function judgeRecallItem(decision) {
   const now = Date.now();
   const intervals = [0, 1, 2, 3, 5, 7, 14, 30];
   if (target) {
+    target.tryCount = (target.tryCount || 0) + 1;
     if (decision === 'done') {
       tqState.ok++;
       target.done = true;
@@ -6286,6 +6631,7 @@ function importFromTeacherCode() {
             }
             recallCards.unshift({
               id: rc.id || `rc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              origin: rc.origin === 'student' ? 'student' : 'teacher',
               date: rc.date || '',
               subj,
               unitId,
@@ -6293,10 +6639,13 @@ function importFromTeacherCode() {
               teacher: rc.teacher || '',
               q: rc.q,
               a: rc.a || '',
+              myRule: !!(rc.myRule || rc.mustRemember),
+              myRuleNote: rc.myRuleNote || (rc.mustRemember ? '先生からの絶対暗記ルール！' : ''),
               done: false,
               stage: 0,
               nextDue: Date.now(),
-              missCount: 0
+              missCount: 0,
+              tryCount: 0
             });
             addedRecalls++;
           }
@@ -6369,42 +6718,20 @@ function copyUnifiedTerminalReport() {
     return;
   }
   const baseReport = buildTeacherReportPayload();
-  const marker = 'BRAINS_REPORT:';
-  const idx = baseReport.indexOf(marker);
-  if (idx !== -1) {
-    const prefixText = baseReport.slice(0, idx);
-    const obj = JSON.parse(baseReport.slice(idx + marker.length));
-    const recDone = recallCards.filter(c => !!c.done).length;
-    const recMastered = recallCards.filter(c => c.done || (c.stage || 0) >= 1).length;
-    obj.rc = {
-      total: recallCards.length,
-      mastered: recMastered,
-      graduated: recDone,
-      weak: recallCards.filter(c => !c.done && (c.missCount || 0) >= 1).slice(0, 5).map(c => [c.subj, c.q, c.missCount || 0])
-    };
-    const activeLevels = (unitMapState && unitMapState.levels) ? unitMapState.levels : {};
-    const nonZeroLvEntries = Object.entries(activeLevels).filter(([, lv]) => lv && lv !== '0');
-    obj.umap = {
-      ver: getActiveMapVersionLabel(),
-      lvCount: nonZeroLvEntries.length,
-      lv4Plus: nonZeroLvEntries.filter(([, lv]) => lv === '4' || lv === '5').length,
-      levels: Object.fromEntries(nonZeroLvEntries)
-    };
-    obj.pr = predictionSets.map(p => [p.title, p.subj, p.bestScore || 0, p.items.length, p.tries || 0]);
-    obj.goal = goalSettings;
-    obj.ex = examRecords.slice(0, 8).map(e => [e.date, e.type, e.title, e.total, e.ja, e.math, e.soc, e.sci, e.en, e.memo || '']);
-    const extraSummary = `授業リコール：覚えた済${recDone}問（計${recallCards.length}問） ｜ 学習マップLv4+：${obj.umap.lv4Plus}単元 ｜ 予想問題：${predictionSets.filter(p => p.tries > 0).length}/${predictionSets.length}件完了
-`;
-    const finalText = prefixText.replace('--- 講師アプリ取り込みコード ---', extraSummary + '--- 講師アプリ取り込みコード ---') + marker + JSON.stringify(obj);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(finalText).then(() => {
-        alert(`「${studentProfile.grade} ${studentProfile.name}」の総合レポート（英単語＋リコール積み上げ＋学習マップ＋テスト記録）をコピーしました！\nそのままLINEに貼り付けて先生へ送信してください。`);
-      }).catch(() => fallbackCopyText(finalText));
-    } else {
-      fallbackCopyText(finalText);
-    }
+  const recDone = recallCards.filter(c => !!c.done).length;
+  const tCnt = recallCards.filter(c => getRecallOrigin(c) === 'teacher').length;
+  const sCnt = recallCards.length - tCnt;
+  const activeLevels = (unitMapState && unitMapState.levels) ? unitMapState.levels : {};
+  const lv4Plus = Object.values(activeLevels).filter(lv => lv === '4' || lv === '5').length;
+  const ruleCnt = recallCards.filter(c => !!c.myRule).length;
+  const extraSummary = `授業リコール：覚えた済${recDone}/${recallCards.length}問（👨‍🏫講師${tCnt}・✏️自作${sCnt}・📌自分ルール${ruleCnt}） ｜ 学習マップLv4+：${lv4Plus}単元 ｜ 予想問題：${predictionSets.filter(p => p.tries > 0).length}/${predictionSets.length}件完了\n`;
+  const finalText = baseReport.replace('--- 講師アプリ取り込みコード ---', extraSummary + '--- 講師アプリ取り込みコード ---');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(finalText).then(() => {
+      alert(`「${studentProfile.grade} ${studentProfile.name}」の総合レポート（英単語＋リコール分析＋学習マップ＋テスト記録）をコピーしました！\nそのままLINEに貼り付けて先生へ送信してください。`);
+    }).catch(() => fallbackCopyText(finalText));
   } else {
-    copyTeacherReport();
+    fallbackCopyText(finalText);
   }
 }
 
