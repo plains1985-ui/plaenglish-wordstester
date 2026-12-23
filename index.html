@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>プレインズ 学習ターミナル v7.2｜学楽塾ブレインズ 蒲生校</title>
+  <title>プレインズ 学習ターミナル v7.3｜学楽塾ブレインズ 蒲生校</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -654,16 +654,16 @@
     .delta-down { background: #fee2e2; color: #991b1b; }
     .delta-same { background: #f1f5f9; color: #475569; }
 
-    /* 生徒情報ターミナル 大モード切り替えバー（5タブ：英単語/リコール/学習マップ/テスト目標/連携報告） */
+    /* 生徒・保護者情報ターミナル 大モード切り替えバー（6タブ：英単語/リコール/指導報告/学習マップ/テスト目標/連携） */
     .terminal-mode-bar {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       padding: 4px; border-radius: 14px; margin-bottom: 14px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
     }
     .tmode-btn {
-      padding: 7px 1px; border: none; border-radius: 10px;
-      background: transparent; color: #94a3b8; font-weight: bold; font-size: 0.65rem;
+      padding: 6px 1px; border: none; border-radius: 9px;
+      background: transparent; color: #94a3b8; font-weight: bold; font-size: 0.59rem;
       cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
       position: relative; transition: 0.18s; line-height: 1.15; white-space: nowrap;
     }
@@ -944,6 +944,56 @@
       background: #fef3c7; color: #b45309; border: 1px solid #f59e0b;
       padding: 1px 5px; border-radius: 99px; font-size: 0.6rem; font-weight: 900; white-space: nowrap;
     }
+
+    /* ================= 📩 保護者様・生徒用 指導報告・宿題帳 & 📈 関数グラフ・図形描画 ================= */
+    .lrep-hero {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+      color: #ffffff; border-radius: 14px; padding: 14px 15px; margin-bottom: 14px;
+      box-shadow: 0 6px 15px -3px rgba(2, 132, 199, 0.28);
+    }
+    .lrep-hero h2 {
+      margin: 0 0 5px; font-size: 1.02rem; color: #fef08a;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .lrep-hero p { margin: 0; font-size: 0.77rem; line-height: 1.45; opacity: 0.96; }
+    .lrep-card {
+      background: #ffffff; border: 1.5px solid #bae6fd; border-radius: 13px;
+      padding: 13px; margin-bottom: 11px; box-shadow: 0 3px 8px rgba(2, 132, 199, 0.05);
+    }
+    .lrep-card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+      border-bottom: 1px solid #e0f2fe; padding-bottom: 7px; margin-bottom: 8px;
+    }
+    .lrep-date-badge {
+      background: #0284c7; color: #ffffff; font-size: 0.74rem; font-weight: 900;
+      padding: 3px 9px; border-radius: 7px;
+    }
+    .lrep-taught-box {
+      background: #f8fafc; border-left: 3.5px solid #0284c7; border-radius: 0 8px 8px 0;
+      padding: 8px 10px; font-size: 0.81rem; color: #1e293b; line-height: 1.5; margin-bottom: 9px;
+    }
+    .lrep-hw-box {
+      background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 10px;
+      padding: 9px 10px; margin-bottom: 8px;
+    }
+    .lrep-hw-item {
+      display: flex; align-items: flex-start; gap: 7px; padding: 5px 3px;
+      border-bottom: 1px dashed #fde68a; font-size: 0.82rem; font-weight: bold; color: #78350f;
+      cursor: pointer;
+    }
+    .lrep-hw-item:last-child { border-bottom: none; }
+    .lrep-hw-item.done { color: #94a3b8; text-decoration: line-through; font-weight: normal; }
+    .lrep-comment-box {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;
+      padding: 7px 10px; font-size: 0.78rem; color: #166534; line-height: 1.45;
+    }
+    .recall-visual-box {
+      background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      padding: 6px; margin: 6px auto; max-width: 280px; text-align: center;
+    }
+    .recall-visual-box svg {
+      width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;
+    }
   </style>
 </head>
 <body>
@@ -953,10 +1003,10 @@
   <div id="home-screen">
     <div class="header-wrap">
       <div class="school-tag">学楽塾ブレインズ 蒲生校 生徒情報ターミナル</div>
-      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.2</span></h1>
+      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.3</span></h1>
     </div>
 
-    <!-- 大モード切り替えバー（英単語 / リコール / 学習マップ / テスト・目標 / 連携・報告） -->
+    <!-- 大モード切り替えバー（英単語 / リコール / 指導報告 / 学習マップ / テスト目標 / 連携） -->
     <div class="terminal-mode-bar">
       <button type="button" class="tmode-btn active" id="tmode-btn-vocab" onclick="switchTerminalMode('vocab')">
         <span class="tmode-ico">📖</span><span>英単語</span>
@@ -964,6 +1014,10 @@
       <button type="button" class="tmode-btn" id="tmode-btn-recall" onclick="switchTerminalMode('recall')">
         <span class="tmode-ico">🧠</span><span>リコール</span>
         <span class="tmode-dot hidden" id="badge-due-recall">0</span>
+      </button>
+      <button type="button" class="tmode-btn" id="tmode-btn-report" onclick="switchTerminalMode('report')">
+        <span class="tmode-ico">📩</span><span>指導報告</span>
+        <span class="tmode-dot hidden" id="badge-pending-hw" style="background:#0284c7;">0</span>
       </button>
       <button type="button" class="tmode-btn" id="tmode-btn-map" onclick="switchTerminalMode('map')">
         <span class="tmode-ico">🗺️</span><span>学習マップ</span>
@@ -1384,13 +1438,30 @@
           <input type="hidden" id="new-recall-teacher" value="">
         </div>
 
-        <!-- ② 問題（オモテ面：出題される文） -->
+        <!-- ② 問題（オモテ面：出題される文 ＋ 図形写真／関数グラフ対応） -->
         <div class="recall-form-step step-q">
           <div class="recall-step-lbl">
-            <span style="color:#0369a1;">② ❓ 問題文（テストで聞かれる質問）</span>
+            <span style="color:#0369a1;">② ❓ 問題文 ＋ 図形・関数グラフ（任意）</span>
             <span class="recall-step-badge badge-front">オモテ面（出題）</span>
           </div>
-          <textarea id="new-recall-q" style="height:52px;margin:2px 0 0;background:#ffffff;" placeholder="例：「お寿司を食べるのはどうですか？」を英語で書くと？&#10;（ここに入れた文章がクイズの問題として出ます！）"></textarea>
+          <textarea id="new-recall-q" style="height:52px;margin:2px 0 4px;background:#ffffff;" placeholder="例：次のグラフの直線の式を求めなさい。／「お寿司を食べるのはどうですか？」を英語で書くと？"></textarea>
+          <div class="photo-attach-row" style="margin:4px 0 0;flex-wrap:wrap;">
+            <label class="btn-photo-pick" style="border-color:#0284c7;color:#0369a1;font-size:0.74rem;padding:6px 9px;" for="new-recall-qphoto-input">📷 問題の図形・プリント写真</label>
+            <input type="file" id="new-recall-qphoto-input" accept="image/*" style="display:none;" onchange="handleRecallFrontPhotoSelect(this)">
+            <button type="button" class="btn-photo-pick" style="border-color:#4f46e5;color:#4338ca;font-size:0.74rem;padding:6px 9px;" onclick="document.getElementById('new-recall-graph-maker').classList.toggle('hidden')">📈 関数グラフ作成</button>
+            <span id="new-recall-qphoto-status" style="font-size:0.72rem;color:#0369a1;font-weight:bold;"></span>
+            <button type="button" id="btn-clear-recall-qphoto" class="hidden" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:3px 7px;font-size:0.7rem;font-weight:bold;cursor:pointer;" onclick="clearPendingRecallFrontPhoto()">✕ 図写真取消</button>
+          </div>
+          <img id="new-recall-qphoto-preview" class="recall-photo-thumb hidden" alt="問題図プレビュー">
+          <div id="new-recall-graph-maker" class="hidden" style="margin-top:6px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:8px;">
+            <div style="font-size:0.72rem;font-weight:bold;color:#3730a3;margin-bottom:4px;">📈 関数グラフ自動描画（比例・反比例・一次関数・放物線）</div>
+            <div style="display:grid;grid-template-columns:1.3fr 1fr auto;gap:5px;align-items:center;">
+              <input type="text" id="new-recall-graph-fn" style="margin:0;padding:6px 8px;font-size:0.76rem;background:#fff;" placeholder="式（例: 2x-1, -x+3, 0.5x^2, 6/x）" oninput="previewRecallMakerGraph()">
+              <input type="text" id="new-recall-graph-pts" style="margin:0;padding:6px 8px;font-size:0.76rem;background:#fff;" placeholder="点（例: (0,-1),(2,3)P）" oninput="previewRecallMakerGraph()">
+              <button type="button" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:6px 7px;font-size:0.7rem;font-weight:bold;cursor:pointer;" onclick="clearRecallMakerGraph()">クリア</button>
+            </div>
+            <div id="new-recall-graph-preview" style="margin-top:6px;"></div>
+          </div>
         </div>
 
         <!-- ③ 答え・写真（ウラ面：隠れていてタップで出る正解） -->
@@ -1468,6 +1539,31 @@
         <button type="button" class="subj-chip" onclick="filterRecallSubj('社会', this)">社会</button>
       </div>
       <div id="recall-stock-list"></div>
+    </div>
+
+    <!-- ②-A2 📩 保護者様・生徒共有「指導報告・宿題帳」画面 -->
+    <div id="terminal-panel-report" class="hidden">
+      <div class="lrep-hero">
+        <h2>
+          <span>📩 授業の指導報告・宿題帳</span>
+          <span class="mission-badge" id="lrep-hw-summary-badge">宿題 0件</span>
+        </h2>
+        <p>
+          毎回の授業日・科目・教えた内容のまとめと、次回までの宿題を確認できます。<br>
+          宿題が終わったらチェックボックスをタップして完了にしていきましょう！（先生からの配信コードを「🔄 連携・報告」で取り込むと自動追加されます）
+        </p>
+      </div>
+
+      <div class="subj-filter-row" id="lrep-subj-filters">
+        <button type="button" class="subj-chip active" onclick="filterLessonReports('ALL', this)">全教科</button>
+        <button type="button" class="subj-chip" onclick="filterLessonReports('英語', this)">英語</button>
+        <button type="button" class="subj-chip" onclick="filterLessonReports('数学', this)">数学</button>
+        <button type="button" class="subj-chip" onclick="filterLessonReports('国語', this)">国語</button>
+        <button type="button" class="subj-chip" onclick="filterLessonReports('理科', this)">理科</button>
+        <button type="button" class="subj-chip" onclick="filterLessonReports('社会', this)">社会</button>
+      </div>
+
+      <div id="lesson-reports-list"></div>
     </div>
 
     <!-- ②-B 🗺️ 全単元 学習範囲ヒートマップ（5階層テストLv × リコール積み上げ統合画面） -->
@@ -1612,7 +1708,7 @@
       <div class="backup-box" style="background:#eef2ff;border-color:#c7d2fe;">
         <div class="section-title" style="color:#3730a3;">📥 先生から送られたデータを取り込む</div>
         <div style="font-size:0.78rem;color:#4338ca;margin-top:4px;line-height:1.45;">
-          LINEや診断アプリから出力された<strong>「授業リコール」「5階層テスト結果（学習マップLv）」「予想問題」「データ復元コード」</strong>をそのまま貼り付けてボタンを押してください（今の学習記録は消えずに合体します）。
+          LINEで先生から届いた<strong>「指導報告書・宿題」「授業リコール（図形・グラフ対応）」「5階層テスト結果」「予想問題」「復元コード」</strong>をそのまま貼り付けてボタンを押してください（今の学習記録は消えずに合体します）。
         </div>
         <textarea id="terminal-inbox-textarea" style="height:105px;" placeholder="ここに先生からLINEで届いたコードを貼り付けてください..."></textarea>
         <button type="button" class="btn-primary" style="margin-top:4px;" onclick="importFromTeacherCode()">
@@ -1648,7 +1744,8 @@
     </div>
     <div class="question-card" style="height:auto;min-height:150px;justify-content:center;gap:10px;">
       <div class="question-sub" id="tq-sub">先生に教わったポイントを思い出そう！</div>
-      <div class="word" id="tq-question" style="font-size:1.15rem;-webkit-line-clamp:6;line-height:1.45;"></div>
+      <div class="word" id="tq-question" style="font-size:1.12rem;-webkit-line-clamp:7;line-height:1.45;"></div>
+      <div id="tq-q-visual" style="width:100%;"></div>
     </div>
     <div id="tq-body"></div>
   </div>
@@ -4639,6 +4736,7 @@ function buildTeacherReportPayload() {
       pr: (typeof predictionSets !== 'undefined' ? predictionSets : []).map(p => [p.title, p.subj, p.bestScore || 0, p.items.length, p.tries || 0]),
       goal: (typeof goalSettings !== 'undefined' ? goalSettings : undefined),
       ex: (typeof examRecords !== 'undefined' ? examRecords : []).slice(0, 8).map(e => [e.date, e.type, e.title, e.total, e.ja, e.math, e.soc, e.sci, e.en, e.memo || '']),
+      lr: (typeof lessonReports !== 'undefined' ? lessonReports : []).slice(0, 5).map(r => [r.date, r.subj, r.unit || '', (r.homework || []).filter(h => h.done).length, (r.homework || []).length]),
       pak: buildCompactBackupObj(maxSrsForLine)
     };
     fullText = `${headerText}\nBRAINS_REPORT:${JSON.stringify(jsonObj)}`;
@@ -4920,10 +5018,12 @@ const TMAP_LEVELS = {
   "5":  { code: "5",  short: "Lv.5",  name: "完全習得",       cls: "tmap-lv-5",  score: 6, desc: "理由・根拠まで説明でき、入試レベルの応用問題も攻略できます。" }
 };
 
-let recallCards = [];     // [ { id, date, subj, unitId, title, teacher, q, a, hasPhoto, done, doneDate, stage, nextDue, missCount } ]
+let recallCards = [];     // [ { id, date, subj, unitId, title, teacher, q, a, hasPhoto, hasPhotoQ, graphQ, graphA, svgQ, svgA, myRule, myRuleNote, done, doneDate, stage, nextDue, missCount } ]
+let lessonReports = [];   // [ { id, date, time, subj, teacher, unit, taught, homework:[{text, done}], comment, recallCount } ]
 let predictionSets = [];  // [ { id, title, subj, date, items:[{q, choices, ans, exp}], bestScore, tries } ]
 let goalSettings = { school: '', targetTotal: 350, note: '', updatedByTeacher: '' };
 let examRecords = [];     // [ { id, date, type, title, ja, math, soc, sci, en, total, memo } ]
+let lrepSubjFilter = 'ALL';
 // 5階層テストによる単元習熟度データ（リコール完了とは厳密に分離して保持）
 let unitMapState = { levels: {}, prevLevels: {}, memos: {}, prereqAlerts: [] };
 // マップ定義の動的オーバーライド（新HTML更新時は内蔵バージョンと比較して安全に移行）
@@ -5042,6 +5142,7 @@ function loadTerminalExtra() {
     if (raw) {
       const p = JSON.parse(raw);
       recallCards = p.recallCards || [];
+      lessonReports = p.lessonReports || [];
       predictionSets = p.predictionSets || [];
       if (p.goalSettings) goalSettings = { ...goalSettings, ...p.goalSettings };
       examRecords = p.examRecords || [];
@@ -5067,6 +5168,7 @@ function saveTerminalExtra() {
   try {
     localStorage.setItem(TERMINAL_EXTRA_KEY, JSON.stringify({
       recallCards,
+      lessonReports,
       predictionSets,
       goalSettings,
       examRecords,
@@ -5077,7 +5179,7 @@ function saveTerminalExtra() {
 }
 
 function switchTerminalMode(modeName) {
-  ['vocab', 'recall', 'map', 'pred', 'sync'].forEach(m => {
+  ['vocab', 'recall', 'report', 'map', 'pred', 'sync'].forEach(m => {
     const btn = document.getElementById(`tmode-btn-${m}`);
     const panel = document.getElementById(`terminal-panel-${m}`);
     if (btn) btn.classList.toggle('active', m === modeName);
@@ -5087,6 +5189,7 @@ function switchTerminalMode(modeName) {
     populateRecallUnitSelect();
     renderRecallView();
   }
+  if (modeName === 'report') renderLessonReportsView();
   if (modeName === 'map') renderTerminalMapView();
   if (modeName === 'pred') renderPredictionView();
   updateTerminalBadges();
@@ -5107,6 +5210,16 @@ function updateTerminalBadges() {
   if (bRec) {
     bRec.innerText = totalRecallBadge;
     bRec.classList.toggle('hidden', totalRecallBadge === 0);
+  }
+
+  let pendingHwCnt = 0;
+  (lessonReports || []).forEach(rep => {
+    (rep.homework || []).forEach(h => { if (!h.done) pendingHwCnt++; });
+  });
+  const bRep = document.getElementById('badge-pending-hw');
+  if (bRep) {
+    bRep.innerText = pendingHwCnt;
+    bRep.classList.toggle('hidden', pendingHwCnt === 0);
   }
 
   const bMap = document.getElementById('badge-map-stack');
@@ -5213,6 +5326,319 @@ function clearPendingRecallPhoto() {
   const prev = document.getElementById('new-recall-photo-preview');
   prev.src = '';
   prev.classList.add('hidden');
+}
+
+// ================= オモテ面（問題側）図形写真 ＆ 軽量関数グラフ・SVG描画エンジン =================
+let pendingRecallFrontPhotoDataUrl = '';
+
+function handleRecallFrontPhotoSelect(inputEl) {
+  const file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 850;
+      const scale = img.width > maxW ? (maxW / img.width) : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      pendingRecallFrontPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      document.getElementById('new-recall-qphoto-status').innerText = '✅ 問題図添付済';
+      document.getElementById('btn-clear-recall-qphoto').classList.remove('hidden');
+      const prev = document.getElementById('new-recall-qphoto-preview');
+      prev.src = pendingRecallFrontPhotoDataUrl;
+      prev.classList.remove('hidden');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearPendingRecallFrontPhoto() {
+  pendingRecallFrontPhotoDataUrl = '';
+  const inp = document.getElementById('new-recall-qphoto-input');
+  if (inp) inp.value = '';
+  const st = document.getElementById('new-recall-qphoto-status');
+  if (st) st.innerText = '';
+  const btn = document.getElementById('btn-clear-recall-qphoto');
+  if (btn) btn.classList.add('hidden');
+  const prev = document.getElementById('new-recall-qphoto-preview');
+  if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+}
+
+function sanitizeInlineSvg(svgStr) {
+  if (!svgStr || typeof svgStr !== 'string') return '';
+  const trimmed = svgStr.trim();
+  if (!trimmed.toLowerCase().startsWith('<svg')) return '';
+  // scriptやイベント属性を除去して安全に描画
+  return trimmed
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, '');
+}
+
+// 数学の式文字列（例: "2x-1", "-1/2x+3", "0.5x^2", "6/x", "y = -2x + 4"）を安全に数値評価
+function evalSimpleMathExpr(exprStr, xVal) {
+  let s = String(exprStr || '').trim().toLowerCase();
+  s = s.replace(/^y\s*=\s*/, '').replace(/\s+/g, '');
+  if (!s) return NaN;
+  // 許可文字チェック（数字, x, +, -, *, /, ., ^, (, ) のみ）
+  if (!/^[0-9x+\-*/.^()]+$/.test(s)) return NaN;
+  // 暗黙の乗算を補完: 2x -> 2*x, )x -> )*x, 2( -> 2*(, x( -> x*(
+  s = s
+    .replace(/([0-9)])x/g, '$1*x')
+    .replace(/([0-9x])\(/g, '$1*(')
+    .replace(/\^/g, '**');
+  try {
+    const fn = new Function('x', `"use strict"; return (${s});`);
+    const y = fn(xVal);
+    return (typeof y === 'number' && isFinite(y)) ? y : NaN;
+  } catch (e) {
+    return NaN;
+  }
+}
+
+// graphSpec: { fn: ["2x-1", "-x+5"], pts: [[2,3,"P(2,3)"]], dom: [-6,6,-6,6] } -> SVG文字列生成
+function renderMathGraphSvg(graphSpec) {
+  if (!graphSpec || typeof graphSpec !== 'object') return '';
+  const fns = Array.isArray(graphSpec.fn) ? graphSpec.fn : (Array.isArray(graphSpec.lines) ? graphSpec.lines : []);
+  const pts = Array.isArray(graphSpec.pts) ? graphSpec.pts : (Array.isArray(graphSpec.points) ? graphSpec.points : []);
+  if (fns.length === 0 && pts.length === 0) return '';
+
+  const dom = Array.isArray(graphSpec.dom) && graphSpec.dom.length >= 4 ? graphSpec.dom : [-6, 6, -6, 6];
+  const xMin = Number(dom[0]) || -6, xMax = Number(dom[1]) || 6;
+  const yMin = Number(dom[2]) || -6, yMax = Number(dom[3]) || 6;
+  const W = 240, H = 240, pad = 22;
+  const plotW = W - pad * 2, plotH = H - pad * 2;
+  const toSvgX = (x) => pad + ((x - xMin) / (xMax - xMin)) * plotW;
+  const toSvgY = (y) => pad + ((yMax - y) / (yMax - yMin)) * plotH;
+
+  let gridLines = '';
+  for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+    const sx = toSvgX(gx).toFixed(1);
+    gridLines += `<line x1="${sx}" y1="${pad}" x2="${sx}" y2="${H - pad}" stroke="${gx === 0 ? '#334155' : '#e2e8f0'}" stroke-width="${gx === 0 ? '1.6' : '0.8'}"/>`;
+    if (gx !== 0 && gx % 2 === 0) {
+      const yAxisPos = Math.min(H - pad + 11, Math.max(pad + 10, toSvgY(0) + 11));
+      gridLines += `<text x="${sx}" y="${yAxisPos.toFixed(1)}" font-size="8.5" fill="#64748b" text-anchor="middle">${gx}</text>`;
+    }
+  }
+  for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
+    const sy = toSvgY(gy).toFixed(1);
+    gridLines += `<line x1="${pad}" y1="${sy}" x2="${W - pad}" y2="${sy}" stroke="${gy === 0 ? '#334155' : '#e2e8f0'}" stroke-width="${gy === 0 ? '1.6' : '0.8'}"/>`;
+    if (gy !== 0 && gy % 2 === 0) {
+      const xAxisPos = Math.max(pad - 4, Math.min(W - pad - 4, toSvgX(0) - 4));
+      gridLines += `<text x="${xAxisPos.toFixed(1)}" y="${(Number(sy) + 3).toFixed(1)}" font-size="8.5" fill="#64748b" text-anchor="end">${gy}</text>`;
+    }
+  }
+
+  const ox = toSvgX(0).toFixed(1), oy = toSvgY(0).toFixed(1);
+  const axisLabels = `
+    <text x="${W - pad + 5}" y="${(Number(oy) + 3).toFixed(1)}" font-size="10" font-weight="bold" fill="#1e293b">x</text>
+    <text x="${ox}" y="${pad - 6}" font-size="10" font-weight="bold" fill="#1e293b" text-anchor="middle">y</text>
+    <text x="${(Number(ox) - 6).toFixed(1)}" y="${(Number(oy) + 10).toFixed(1)}" font-size="8.5" fill="#475569">O</text>
+  `;
+
+  const palette = ['#2563eb', '#dc2626', '#059669', '#9333ea'];
+  let pathsHtml = '';
+  const steps = 160;
+  fns.forEach((expr, idx) => {
+    const col = palette[idx % palette.length];
+    let segs = [];
+    let curSeg = [];
+    let prevY = null;
+    for (let i = 0; i <= steps; i++) {
+      const xv = xMin + ((xMax - xMin) * i) / steps;
+      const yv = evalSimpleMathExpr(expr, xv);
+      if (isNaN(yv) || yv < yMin - 3 || yv > yMax + 3 || (prevY !== null && Math.abs(yv - prevY) > (yMax - yMin) * 0.9)) {
+        if (curSeg.length >= 2) segs.push(curSeg);
+        curSeg = [];
+        prevY = isNaN(yv) ? null : yv;
+        continue;
+      }
+      curSeg.push(`${toSvgX(xv).toFixed(1)},${toSvgY(yv).toFixed(1)}`);
+      prevY = yv;
+    }
+    if (curSeg.length >= 2) segs.push(curSeg);
+    segs.forEach(seg => {
+      pathsHtml += `<polyline fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" points="${seg.join(' ')}" clip-path="url(#gclip)"/>`;
+    });
+  });
+
+  let ptsHtml = '';
+  pts.forEach(pt => {
+    if (!Array.isArray(pt) || pt.length < 2) return;
+    const px = Number(pt[0]), py = Number(pt[1]);
+    if (isNaN(px) || isNaN(py)) return;
+    const sx = toSvgX(px).toFixed(1), sy = toSvgY(py).toFixed(1);
+    const lbl = String(pt[2] || '').replace(/</g, '&lt;');
+    ptsHtml += `<circle cx="${sx}" cy="${sy}" r="3.6" fill="#dc2626" stroke="#ffffff" stroke-width="1.2"/>`;
+    if (lbl) {
+      ptsHtml += `<text x="${(Number(sx) + 5).toFixed(1)}" y="${(Number(sy) - 5).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#991b1b">${lbl}</text>`;
+    }
+  });
+
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs><clipPath id="gclip"><rect x="${pad}" y="${pad}" width="${plotW}" height="${plotH}"/></clipPath></defs>
+    <rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="#ffffff"/>
+    ${gridLines}
+    ${axisLabels}
+    ${pathsHtml}
+    ${ptsHtml}
+  </svg>`;
+}
+
+function parseRecallMakerGraphInput() {
+  const fnRaw = (document.getElementById('new-recall-graph-fn')?.value || '').trim();
+  const ptsRaw = (document.getElementById('new-recall-graph-pts')?.value || '').trim();
+  if (!fnRaw && !ptsRaw) return null;
+  const fn = fnRaw ? fnRaw.split(/[,，]/).map(s => s.trim()).filter(Boolean) : [];
+  const pts = [];
+  if (ptsRaw) {
+    const re = /\(\s*([-+0-9.]+)\s*,\s*([-+0-9.]+)\s*\)\s*([^,，()]*)/g;
+    let m;
+    while ((m = re.exec(ptsRaw)) !== null) {
+      pts.push([parseFloat(m[1]), parseFloat(m[2]), (m[3] || '').trim()]);
+    }
+  }
+  if (fn.length === 0 && pts.length === 0) return null;
+  return { fn, pts, dom: [-6, 6, -6, 6] };
+}
+
+function previewRecallMakerGraph() {
+  const spec = parseRecallMakerGraphInput();
+  const box = document.getElementById('new-recall-graph-preview');
+  if (!box) return;
+  if (!spec) { box.innerHTML = ''; return; }
+  const svg = renderMathGraphSvg(spec);
+  box.innerHTML = svg ? `<div class="recall-visual-box">${svg}</div>` : '';
+}
+
+function clearRecallMakerGraph() {
+  const fEl = document.getElementById('new-recall-graph-fn');
+  const pEl = document.getElementById('new-recall-graph-pts');
+  const box = document.getElementById('new-recall-graph-preview');
+  if (fEl) fEl.value = '';
+  if (pEl) pEl.value = '';
+  if (box) box.innerHTML = '';
+}
+
+function buildRecallVisualBlockHtml(graphObj, svgStr) {
+  let out = '';
+  if (graphObj) {
+    const gSvg = renderMathGraphSvg(graphObj);
+    if (gSvg) out += `<div class="recall-visual-box">${gSvg}</div>`;
+  }
+  if (svgStr) {
+    const cleanSvg = sanitizeInlineSvg(svgStr);
+    if (cleanSvg) out += `<div class="recall-visual-box">${cleanSvg}</div>`;
+  }
+  return out;
+}
+
+async function hydrateFrontRecallPhotos(scopeRoot = document) {
+  const slots = scopeRoot.querySelectorAll('.rc-front-photo-slot[data-qphoto-id]');
+  for (const sl of slots) {
+    if (sl.getAttribute('data-loaded') === '1') continue;
+    const key = sl.getAttribute('data-qphoto-id');
+    const url = await getRecallPhotoBlob(key + '_Q');
+    sl.setAttribute('data-loaded', '1');
+    if (url) {
+      sl.innerHTML = `<img src="${url}" class="recall-photo-thumb" style="margin:6px 0;" alt="問題図">`;
+    }
+  }
+}
+
+// ================= 📩 保護者様・生徒共有 指導報告・宿題帳 ロジック =================
+function filterLessonReports(subj, btnEl) {
+  lrepSubjFilter = subj;
+  document.querySelectorAll('#lrep-subj-filters .subj-chip').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderLessonReportsView();
+}
+
+function toggleLessonHomeworkItem(repId, hwIdx) {
+  const rep = lessonReports.find(r => r.id === repId);
+  if (!rep || !Array.isArray(rep.homework) || !rep.homework[hwIdx]) return;
+  rep.homework[hwIdx].done = !rep.homework[hwIdx].done;
+  saveTerminalExtra();
+  renderLessonReportsView();
+  updateTerminalBadges();
+}
+
+function deleteLessonReportItem(repId) {
+  if (!confirm('この日の指導報告カードを削除しますか？')) return;
+  lessonReports = lessonReports.filter(r => r.id !== repId);
+  saveTerminalExtra();
+  renderLessonReportsView();
+  updateTerminalBadges();
+}
+
+function renderLessonReportsView() {
+  let totalHw = 0, pendingHw = 0;
+  (lessonReports || []).forEach(r => {
+    (r.homework || []).forEach(h => {
+      totalHw++;
+      if (!h.done) pendingHw++;
+    });
+  });
+  const sumBadge = document.getElementById('lrep-hw-summary-badge');
+  if (sumBadge) {
+    sumBadge.innerText = totalHw === 0 ? '宿題 0件' : (pendingHw === 0 ? '🎉 宿題すべて完了！' : `未完了の宿題 ${pendingHw}件`);
+  }
+
+  const listEl = document.getElementById('lesson-reports-list');
+  if (!listEl) return;
+
+  const filtered = lrepSubjFilter === 'ALL'
+    ? (lessonReports || [])
+    : (lessonReports || []).filter(r => r.subj === lrepSubjFilter);
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="padding:20px 14px;text-align:center;color:var(--muted);font-size:0.82rem;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;line-height:1.55;">
+      まだ指導報告カードがありません。<br>
+      授業後に先生からLINEで届く配信コードを<strong>「🔄 連携・報告」</strong>タブに貼り付けると、ここに授業内容と宿題が自動で届きます！
+    </div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(r => {
+    const safeTaught = String(r.taught || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+    const safeComment = String(r.comment || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+    const hwList = Array.isArray(r.homework) ? r.homework : [];
+    const hwHtml = hwList.length > 0
+      ? `<div class="lrep-hw-box">
+           <div style="font-size:0.73rem;font-weight:900;color:#b45309;margin-bottom:4px;">🏠 次回までの宿題（タップで完了チェック）</div>
+           ${hwList.map((h, idx) => `
+             <div class="lrep-hw-item ${h.done ? 'done' : ''}" onclick="toggleLessonHomeworkItem('${r.id}', ${idx})">
+               <input type="checkbox" ${h.done ? 'checked' : ''} style="margin-top:2px;pointer-events:none;">
+               <span>${String(h.text || '').replace(/</g, '&lt;')}</span>
+             </div>
+           `).join('')}
+         </div>`
+      : '';
+
+    return `
+      <div class="lrep-card">
+        <div class="lrep-card-head">
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <span class="lrep-date-badge">📅 ${String(r.date || '').replace(/</g, '&lt;')}${r.time ? ' (' + String(r.time).replace(/</g, '&lt;') + ')' : ''}</span>
+            <span class="subj-tag" style="background:#e0f2fe;color:#0369a1;">${String(r.subj || '英語').replace(/</g, '&lt;')}</span>
+            ${r.unit ? `<strong style="font-size:0.84rem;color:#0f172a;">${String(r.unit).replace(/</g, '&lt;')}</strong>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${r.teacher ? `<span style="font-size:0.72rem;color:#475569;font-weight:bold;">👨‍🏫 ${String(r.teacher).replace(/</g, '&lt;')}先生</span>` : ''}
+            <button type="button" style="border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.8rem;" onclick="deleteLessonReportItem('${r.id}')" title="削除">🗑</button>
+          </div>
+        </div>
+        ${safeTaught ? `<div class="lrep-taught-box"><div style="font-size:0.72rem;font-weight:900;color:#0369a1;margin-bottom:3px;">📖 本日教えた内容・要点</div>${safeTaught}</div>` : ''}
+        ${hwHtml}
+        ${safeComment ? `<div class="lrep-comment-box">💬 <strong>担当講師より：</strong>${safeComment}</div>` : ''}
+        ${r.recallCount ? `<div style="margin-top:7px;text-align:right;"><button type="button" class="unlock-toggle" style="background:#ccfbf1;color:#0f766e;border-color:#5eead4;" onclick="switchTerminalMode('recall')">🧠 同時配信されたリコール(${r.recallCount}問)を復習する →</button></div>` : ''}
+      </div>
+    `;
+  }).join('');
 }
 
 
@@ -5389,6 +5815,10 @@ async function addStudentRecallCard() {
   const hasNewPhoto = !!pendingRecallPhotoDataUrl;
   const keepOldPhoto = !!(existingCard && existingCard.hasPhoto && !hasNewPhoto);
   const hasPhoto = hasNewPhoto || keepOldPhoto;
+  const hasNewPhotoQ = !!pendingRecallFrontPhotoDataUrl;
+  const keepOldPhotoQ = !!(existingCard && existingCard.hasPhotoQ && !hasNewPhotoQ);
+  const hasPhotoQ = hasNewPhotoQ || keepOldPhotoQ;
+  const graphQ = parseRecallMakerGraphInput();
 
   if (!q) {
     alert('「② ❓ 問題文（テストで聞かれる質問）」を入力してください。\n（例：「お寿司を食べるのはどうですか？」を英語で書くと？）');
@@ -5420,10 +5850,15 @@ async function addStudentRecallCard() {
     existingCard.q = q;
     existingCard.a = a || (hasPhoto ? '（添付したノート・板書写真を確認）' : '');
     existingCard.hasPhoto = hasPhoto;
+    existingCard.hasPhotoQ = hasPhotoQ;
+    existingCard.graphQ = graphQ || existingCard.graphQ || undefined;
     existingCard.myRule = myRule;
     existingCard.myRuleNote = myRuleNote;
     if (hasNewPhoto) {
       await saveRecallPhotoBlob(existingCard.id, pendingRecallPhotoDataUrl);
+    }
+    if (hasNewPhotoQ) {
+      await saveRecallPhotoBlob(existingCard.id + '_Q', pendingRecallFrontPhotoDataUrl);
     }
     editingRecallCardId = '';
   } else {
@@ -5432,6 +5867,9 @@ async function addStudentRecallCard() {
     const newId = `rc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     if (hasNewPhoto) {
       await saveRecallPhotoBlob(newId, pendingRecallPhotoDataUrl);
+    }
+    if (hasNewPhotoQ) {
+      await saveRecallPhotoBlob(newId + '_Q', pendingRecallFrontPhotoDataUrl);
     }
     recallCards.unshift({
       id: newId,
@@ -5444,6 +5882,8 @@ async function addStudentRecallCard() {
       q,
       a: a || '（添付したノート・板書写真を確認）',
       hasPhoto,
+      hasPhotoQ,
+      graphQ: graphQ || undefined,
       myRule,
       myRuleNote,
       done: false,
@@ -5467,6 +5907,8 @@ async function addStudentRecallCard() {
   const saveBtn = document.querySelector('#terminal-panel-recall .btn-save-custom');
   if (saveBtn) saveBtn.innerText = '＋ この内容でリコールカードを追加する';
   clearPendingRecallPhoto();
+  clearPendingRecallFrontPhoto();
+  clearRecallMakerGraph();
   renderRecallView();
   updateTerminalBadges();
   alert(existingCard ? 'カードの内容を更新しました！' : 'リコールカードを追加しました！覚えたら「✅ 覚えた！」で🗺️学習マップへ積み上がります。');
@@ -5492,6 +5934,23 @@ async function editRecallCard(cardId) {
   if (ruleNoteEl) ruleNoteEl.value = c.myRuleNote || '';
   if (rnWrap) rnWrap.classList.toggle('hidden', !c.myRule);
   clearPendingRecallPhoto();
+  clearPendingRecallFrontPhoto();
+  clearRecallMakerGraph();
+  if (c.graphQ) {
+    document.getElementById('new-recall-graph-maker').classList.remove('hidden');
+    if (Array.isArray(c.graphQ.fn)) document.getElementById('new-recall-graph-fn').value = c.graphQ.fn.join(', ');
+    if (Array.isArray(c.graphQ.pts)) document.getElementById('new-recall-graph-pts').value = c.graphQ.pts.map(p => `(${p[0]},${p[1]})${p[2] || ''}`).join(', ');
+    previewRecallMakerGraph();
+  }
+  if (c.hasPhotoQ) {
+    const qUrl = await getRecallPhotoBlob(c.id + '_Q');
+    if (qUrl) {
+      document.getElementById('new-recall-qphoto-status').innerText = '✅ 問題図あり';
+      const qPrev = document.getElementById('new-recall-qphoto-preview');
+      qPrev.src = qUrl;
+      qPrev.classList.remove('hidden');
+    }
+  }
   if (c.hasPhoto) {
     const dataUrl = await getRecallPhotoBlob(c.id);
     if (dataUrl) {
@@ -5517,6 +5976,7 @@ function deleteRecallCard(id) {
   if (!confirm('この授業リコールカードを完全に削除しますか？\n（※「✅ 覚えた！」を押せば消さずに🗺️学習マップへ積み上げて保管できます）')) return;
   recallCards = recallCards.filter(c => c.id !== id);
   deleteRecallPhotoBlob(id);
+  deleteRecallPhotoBlob(id + '_Q');
   saveTerminalExtra();
   renderRecallView();
   renderTerminalMapView();
@@ -5596,6 +6056,7 @@ async function toggleRecallStockAnswer(wrapEl, cardId) {
         <span style="font-size:0.68rem;color:#0f766e;background:#ccfbf1;padding:2px 7px;border-radius:10px;font-weight:bold;">🙈 もう一度タップで隠す</span>
       </div>
       <div>${ansHtml}</div>
+      ${buildRecallVisualBlockHtml(c.graphA, c.svgA)}
       ${photoHtml}
     </div>
     ${actionBtnsHtml}
@@ -5640,6 +6101,7 @@ function toggleRecallMyRule(cardId, fromQuiz = false) {
     }
   } else {
     renderRecallView();
+    renderLessonReportsView();
     renderTerminalMapView();
     if (currentOpenTmapUnitId) openTmapUnitModal(currentOpenTmapUnitId);
   }
@@ -5708,6 +6170,8 @@ function buildRecallCardItemHtml(c) {
       </div>
       ${ruleNoteHtml}
       <div class="recall-q">❓ ${safeQ}</div>
+      ${buildRecallVisualBlockHtml(c.graphQ, c.svgQ)}
+      ${c.hasPhotoQ ? `<div class="rc-front-photo-slot" data-qphoto-id="${c.id}"></div>` : ''}
       <div data-open="0" onclick="toggleRecallStockAnswer(this, '${c.id}')">
         <div class="recall-a-hidden">
           👀 タップして「答え${c.hasPhoto ? '（📷写真）' : ''}」を表示する
@@ -5781,6 +6245,7 @@ function renderRecallView() {
   }
 
   listEl.innerHTML = activeList.map(c => buildRecallCardItemHtml(c)).join('');
+  hydrateFrontRecallPhotos(document.getElementById('terminal-panel-recall'));
 }
 
 // ================= 🗺️ 学習範囲ヒートマップ描画＆単元詳細モーダル =================
@@ -6009,6 +6474,7 @@ function openTmapUnitModal(unitId) {
   `;
 
   document.getElementById('tmap-unit-modal').classList.remove('hidden');
+  hydrateFrontRecallPhotos(document.getElementById('tmap-unit-modal'));
 }
 
 function closeTmapUnitModal() {
@@ -6359,6 +6825,7 @@ function renderTerminalQuizQuestion() {
     document.getElementById('tq-progress').innerText = '完了！';
     document.getElementById('tq-sub').innerText = 'お疲れさまでした！';
     document.getElementById('tq-question').innerText = `結果：${tqState.ok} / ${total} 問正解（${acc}%）`;
+    const qvDone = document.getElementById('tq-q-visual'); if (qvDone) qvDone.innerHTML = '';
     body.innerHTML = `
       <div class="levelup-banner">✅ 学習記録を保存しました！「🔄 連携・報告」タブから先生へ総合レポートを送れます。</div>
       <button type="button" class="btn-primary" onclick="closeTerminalQuiz()">ターミナルに戻る</button>
@@ -6369,19 +6836,28 @@ function renderTerminalQuizQuestion() {
   const cur = tqState.items[tqState.idx];
   document.getElementById('tq-progress').innerText = `第 ${tqState.idx + 1} / ${tqState.items.length} 問`;
 
+  const qVisEl = document.getElementById('tq-q-visual');
+  if (qVisEl) qVisEl.innerHTML = '';
+
   if (tqState.type === 'recall') {
     document.getElementById('tq-badge').innerText = cur.title ? `${cur.subj}｜${cur.title}` : `${cur.subj}（Lv.${cur.stage || 0}）`;
     document.getElementById('tq-sub').innerText = cur.title ? `🏷 単元：${cur.title}` : '🧠 答えを頭の中で思い出そう！';
     document.getElementById('tq-question').innerText = cur.q;
+    if (qVisEl) {
+      qVisEl.innerHTML = buildRecallVisualBlockHtml(cur.graphQ, cur.svgQ) +
+        (cur.hasPhotoQ ? `<div class="rc-front-photo-slot" data-qphoto-id="${cur.id}"></div>` : '');
+      hydrateFrontRecallPhotos(qVisEl);
+    }
     body.innerHTML = `
       <div class="write-guide-box" id="tq-step1">
         <div class="write-guide-text">頭の中で答えを言えたら（またはノートに書けたら）答えを開こう！</div>
-        <button type="button" class="btn-reveal-answer" onclick="revealTerminalRecallQuizAnswer('${cur.id}', ${cur.hasPhoto ? 'true' : 'false'})">👀 答え・写真を見る</button>
+        <button type="button" class="btn-reveal-answer" onclick="revealTerminalRecallQuizAnswer('${cur.id}', ${cur.hasPhoto ? 'true' : 'false'})">👀 答え・図解を見る</button>
       </div>
       <div id="tq-step2" class="hidden">
         <div class="revealed-answer-card" style="text-align:left;">
           <div class="revealed-label">💡 答え・先生の教え</div>
           <div style="font-size:0.96rem;font-weight:bold;color:#064e3b;line-height:1.5;">${(cur.a || '').replace(/\n/g, '<br>')}</div>
+          ${buildRecallVisualBlockHtml(cur.graphA, cur.svgA)}
           <div id="tq-photo-slot"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
@@ -6555,6 +7031,7 @@ function importFromTeacherCode() {
   }
   try {
     let addedRecalls = 0;
+    let addedReports = 0;
     let addedPreds = 0;
     let updatedMapUnits = 0;
     let updatedMapDef = 0;
@@ -6639,6 +7116,10 @@ function importFromTeacherCode() {
               teacher: rc.teacher || '',
               q: rc.q,
               a: rc.a || '',
+              graphQ: rc.graphQ || rc.graph || undefined,
+              graphA: rc.graphA || undefined,
+              svgQ: rc.svgQ || rc.svg || undefined,
+              svgA: rc.svgA || undefined,
               myRule: !!(rc.myRule || rc.mustRemember),
               myRuleNote: rc.myRuleNote || (rc.mustRemember ? '先生からの絶対暗記ルール！' : ''),
               done: false,
@@ -6651,6 +7132,35 @@ function importFromTeacherCode() {
           }
         });
       }
+      // 📩 保護者・生徒向け「指導報告書・宿題」の取り込み（report 単体 または reports 配列）
+      const incomingReps = [];
+      if (pushObj.report && typeof pushObj.report === 'object') incomingReps.push(pushObj.report);
+      if (Array.isArray(pushObj.reports)) incomingReps.push(...pushObj.reports);
+      incomingReps.forEach(rp => {
+        if (!rp || (!rp.taught && !rp.homework && !rp.unit)) return;
+        const hwArrRaw = Array.isArray(rp.homework)
+          ? rp.homework
+          : (typeof rp.homework === 'string' && rp.homework.trim()
+              ? rp.homework.split(/[\n／/・]/).map(s => s.trim()).filter(Boolean)
+              : []);
+        const hwObjs = hwArrRaw.map(h => (typeof h === 'object' && h !== null) ? { text: String(h.text || ''), done: !!h.done } : { text: String(h), done: false }).filter(h => h.text);
+        const dup = lessonReports.some(x => x.date === (rp.date || '') && x.subj === (rp.subj || '') && x.taught === (rp.taught || ''));
+        if (!dup) {
+          lessonReports.unshift({
+            id: rp.id || `lr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            date: rp.date || '',
+            time: rp.time || '',
+            subj: rp.subj || '英語',
+            teacher: rp.teacher || '',
+            unit: rp.unit || '',
+            taught: rp.taught || '',
+            homework: hwObjs,
+            comment: rp.comment || '',
+            recallCount: Array.isArray(pushObj.recalls) ? pushObj.recalls.length : (rp.recallCount || 0)
+          });
+          addedReports++;
+        }
+      });
       if (Array.isArray(pushObj.preds)) {
         pushObj.preds.forEach(ps => {
           const exists = predictionSets.some(x => x.id === ps.id || x.title === ps.title);
@@ -6670,7 +7180,7 @@ function importFromTeacherCode() {
       }
     });
 
-    if (addedRecalls > 0 || addedPreds > 0 || updatedMapUnits > 0 || updatedMapDef > 0 || pushBlocks.length > 0) {
+    if (addedRecalls > 0 || addedReports > 0 || addedPreds > 0 || updatedMapUnits > 0 || updatedMapDef > 0 || pushBlocks.length > 0) {
       saveTerminalExtra();
     }
 
@@ -6695,12 +7205,14 @@ function importFromTeacherCode() {
 
     if (!restoredBackup) {
       const lines = ['取り込み完了！'];
-      if (addedRecalls > 0) lines.push(`・授業リコール追加：${addedRecalls}問`);
-      if (updatedMapUnits > 0) lines.push(`・学習マップ5階層テストLv反映：${updatedMapUnits}単元`);
-      if (addedPreds > 0) lines.push(`・予想問題セット追加：${addedPreds}件`);
-      if (updatedMapDef > 0) lines.push(`・学習マップ定義更新：全${updatedMapDef}単元`);
+      if (addedReports > 0) lines.push(`・📩 指導報告書・宿題追加：${addedReports}件`);
+      if (addedRecalls > 0) lines.push(`・🧠 授業リコール追加：${addedRecalls}問`);
+      if (updatedMapUnits > 0) lines.push(`・🗺️ 学習マップ5階層テストLv反映：${updatedMapUnits}単元`);
+      if (addedPreds > 0) lines.push(`・🎯 予想問題セット追加：${addedPreds}件`);
+      if (updatedMapDef > 0) lines.push(`・⚙️ 学習マップ定義更新：全${updatedMapDef}単元`);
       alert(lines.join('\n'));
-      if (addedRecalls > 0) switchTerminalMode('recall');
+      if (addedReports > 0) switchTerminalMode('report');
+      else if (addedRecalls > 0) switchTerminalMode('recall');
       else if (updatedMapUnits > 0 || updatedMapDef > 0) switchTerminalMode('map');
       else if (addedPreds > 0) switchTerminalMode('pred');
     }
