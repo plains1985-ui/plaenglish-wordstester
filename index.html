@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>プレインズ 学習ターミナル v7.4｜学楽塾ブレインズ 蒲生校</title>
+  <title>プレインズ 学習ターミナル v7.5｜学楽塾ブレインズ 蒲生校</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -1072,6 +1072,15 @@
       transition: 0.15s; text-align: center;
     }
     .btn-hw-teacher-verify:active { transform: scale(0.97); }
+
+    .recall-card-item.is-rc-overdue {
+      border-color: #fca5a5;
+      background: linear-gradient(to right, #fef2f2 0%, #ffffff 30%);
+    }
+    .recall-card-item.is-rc-today {
+      border-color: #fdba74;
+      background: linear-gradient(to right, #fff7ed 0%, #ffffff 30%);
+    }
   </style>
 </head>
 <body>
@@ -1081,7 +1090,7 @@
   <div id="home-screen">
     <div class="header-wrap">
       <div class="school-tag">学楽塾ブレインズ 蒲生校 生徒情報ターミナル</div>
-      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.4</span></h1>
+      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.5</span></h1>
     </div>
 
     <!-- 大モード切り替えバー（英単語 / リコール / 宿題 / 指導報告 / マップ / テスト目標 / 連携） -->
@@ -1498,11 +1507,11 @@
           <strong>「②問題（オモテ面）」</strong>がテストで聞かれ、<strong>「③答え・写真（ウラ面）」</strong>がタップで開く正解になります！
         </div>
 
-        <!-- ① 科目・学習マップ単元リンク -->
+        <!-- ① 科目・授業日（自動で1週間後の期限セット）・学習マップ単元リンク -->
         <div class="recall-form-step">
           <div class="recall-step-lbl">
-            <span>① 教科・学習マップ単元（覚えた後にマップへ蓄積）</span>
-            <span style="font-size:0.65rem;color:#0f766e;font-weight:bold;">🗺️マップ連動</span>
+            <span>① 教科・授業日（期限1週間）・学習マップ単元</span>
+            <span style="font-size:0.65rem;color:#0f766e;font-weight:bold;">⏰1週間期限＋🗺️マップ</span>
           </div>
           <div style="display:grid;grid-template-columns:0.85fr 1.65fr;gap:6px;margin-bottom:6px;">
             <select id="new-recall-subj" class="report-input" style="border-color:#cbd5e1;padding:7px 8px;" onchange="populateRecallUnitSelect()">
@@ -1515,6 +1524,16 @@
             <select id="new-recall-unit" class="report-input" style="border-color:#cbd5e1;padding:7px 8px;font-size:0.78rem;" onchange="onRecallUnitPick()">
               <option value="">-- 🗺️ 単元を選ぶ（任意） --</option>
             </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+            <div>
+              <label style="font-size:0.67rem;font-weight:800;color:#475569;display:block;margin-bottom:2px;">🗓 授業・出題日</label>
+              <input type="date" id="new-recall-date" class="report-input" style="border-color:#cbd5e1;padding:6px 7px;font-size:0.78rem;margin:0;" onchange="onRecallLessonDateChange()">
+            </div>
+            <div>
+              <label style="font-size:0.67rem;font-weight:800;color:#0f766e;display:block;margin-bottom:2px;">⏰ 定着期限（標準1週間後）</label>
+              <input type="date" id="new-recall-due-date" class="report-input" style="border-color:#5eead4;padding:6px 7px;font-size:0.78rem;margin:0;background:#f0fdfa;">
+            </div>
           </div>
           <input type="text" id="new-recall-title" style="margin:0;padding:7px 9px;" placeholder="単元メモ・小見出し（空欄なら選んだ単元名が自動設定されます）">
           <input type="hidden" id="new-recall-teacher" value="">
@@ -5372,6 +5391,7 @@ function switchTerminalMode(modeName) {
     if (panel) panel.classList.toggle('hidden', m !== modeName);
   });
   if (modeName === 'recall') {
+    ensureDefaultRecallFormDates();
     populateRecallUnitSelect();
     renderRecallView();
   }
@@ -5432,10 +5452,16 @@ function updateTerminalBadges() {
       const info = computeHwDeadlineInfo(h.dueDate, h.dueTime);
       return info.diffDays !== null && info.diffDays <= 1 && !h.studentDone;
     }).length;
-    if (dueRec > 0 || newPred > 0 || urgentHw > 0) {
+    const urgentRc = (recallCards || []).filter(c => {
+      if (c.done) return false;
+      const rDates = resolveRecallDates(c);
+      return rDates.cd.diffDays !== null && rDates.cd.diffDays <= 1;
+    }).length;
+    if (dueRec > 0 || newPred > 0 || urgentHw > 0 || urgentRc > 0) {
       const parts = [];
       if (urgentHw > 0) parts.push(`🏠 期限間近の宿題 ${urgentHw}件`);
-      if (dueRec > 0) parts.push(`🧠 授業リコール復習 ${dueRec}問`);
+      if (urgentRc > 0) parts.push(`⏰ 期限間近リコール ${urgentRc}問`);
+      else if (dueRec > 0) parts.push(`🧠 授業リコール復習 ${dueRec}問`);
       if (newPred > 0) parts.push(`🎯 確認テスト ${newPred}件`);
       stripText.innerText = parts.join(' ／ ');
       strip.onclick = () => switchTerminalMode((urgentHw > 0 && dueRec === 0 && newPred === 0) ? 'hw' : 'recall');
@@ -5761,6 +5787,71 @@ function formatLocalIsoDate(dObj) {
   const d = String(dObj.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+
+// リコール問題・確認テスト用の日付正規化＆1週間期限（+7日）自動計算ヘルパー
+function normalizeToIsoDate(dateInput) {
+  const now = new Date();
+  if (!dateInput) return formatLocalIsoDate(now);
+  const s = String(dateInput).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const fullSlash = s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+  if (fullSlash) {
+    return `${fullSlash[1]}-${String(fullSlash[2]).padStart(2, '0')}-${String(fullSlash[3]).padStart(2, '0')}`;
+  }
+  const shortSlash = s.match(/^(\d{1,2})[\/-](\d{1,2})/);
+  if (shortSlash) {
+    const m = parseInt(shortSlash[1], 10);
+    const d = parseInt(shortSlash[2], 10);
+    let y = now.getFullYear();
+    // 年末年始またぎ補正（例：1月に12月の日付を取り込んだ場合は前年扱い）
+    if (m - (now.getMonth() + 1) > 6) y -= 1;
+    else if ((now.getMonth() + 1) - m > 6) y += 1;
+    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  return formatLocalIsoDate(now);
+}
+
+function addDaysToIsoDate(isoStr, daysToAdd = 7) {
+  const parts = String(isoStr || '').split('-').map(Number);
+  if (parts.length !== 3 || !parts[0]) {
+    const d = new Date();
+    d.setDate(d.getDate() + daysToAdd);
+    return formatLocalIsoDate(d);
+  }
+  const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+  dt.setDate(dt.getDate() + daysToAdd);
+  return formatLocalIsoDate(dt);
+}
+
+function resolveRecallDates(item) {
+  const createdIso = item.createdIso || normalizeToIsoDate(item.date || '');
+  const dueDate = item.dueDate
+    ? normalizeToIsoDate(item.dueDate)
+    : addDaysToIsoDate(createdIso, 7);
+  const dispCreated = formatJapaneseDateWithDow(createdIso, '');
+  const dispDue = formatJapaneseDateWithDow(dueDate, '');
+  const cd = computeHwDeadlineInfo(dueDate, '');
+  return { createdIso, dueDate, dispCreated, dispDue, cd };
+}
+
+function ensureDefaultRecallFormDates() {
+  const dEl = document.getElementById('new-recall-date');
+  const dueEl = document.getElementById('new-recall-due-date');
+  const todayIso = formatLocalIsoDate(new Date());
+  if (dEl && !dEl.value) dEl.value = todayIso;
+  if (dueEl && !dueEl.value) {
+    dueEl.value = addDaysToIsoDate((dEl && dEl.value) ? dEl.value : todayIso, 7);
+  }
+}
+
+function onRecallLessonDateChange() {
+  const dEl = document.getElementById('new-recall-date');
+  const dueEl = document.getElementById('new-recall-due-date');
+  if (dEl && dEl.value && dueEl) {
+    dueEl.value = addDaysToIsoDate(dEl.value, 7);
+  }
+}
+
 
 function ensureDefaultHwDueDate() {
   const el = document.getElementById('hw-due-date-input');
@@ -6252,7 +6343,8 @@ function buildCompactRecallReportObj(maxItems = 30) {
       c.date || '',           // 9: 作成・配信日
       c.tryCount || 0,        // 10: 演習回数
       c.myRule ? 1 : 0,       // 11: 📌自分ルール登録フラグ
-      (c.myRuleNote || '').slice(0, 50) // 12: 自分ルール一言メモ
+      (c.myRuleNote || '').slice(0, 50), // 12: 自分ルール一言メモ
+      resolveRecallDates(c).dueDate      // 13: 定着期限（YYYY-MM-DD）
     ];
   });
 
@@ -6352,6 +6444,13 @@ async function addStudentRecallCard() {
     unitId = autoMatchUnitId(subj, title);
   }
 
+  const dateInputEl = document.getElementById('new-recall-date');
+  const dueInputEl = document.getElementById('new-recall-due-date');
+  const createdIso = (dateInputEl && dateInputEl.value) ? dateInputEl.value : formatLocalIsoDate(new Date());
+  const dueDate = (dueInputEl && dueInputEl.value) ? dueInputEl.value : addDaysToIsoDate(createdIso, 7);
+  const cParts = createdIso.split('-').map(Number);
+  const shortDateStr = (cParts.length === 3 && cParts[1]) ? `${cParts[1]}/${cParts[2]}` : createdIso;
+
   const ruleChkEl = document.getElementById('new-recall-myrule-chk');
   const ruleNoteEl = document.getElementById('new-recall-myrule-note');
   const myRule = !!(ruleChkEl && ruleChkEl.checked);
@@ -6361,6 +6460,9 @@ async function addStudentRecallCard() {
     existingCard.subj = subj;
     existingCard.unitId = unitId;
     existingCard.title = title;
+    existingCard.createdIso = createdIso;
+    existingCard.date = shortDateStr;
+    existingCard.dueDate = dueDate;
     existingCard.q = q;
     existingCard.a = a || (hasPhoto ? '（添付したノート・板書写真を確認）' : '');
     existingCard.hasPhoto = hasPhoto;
@@ -6376,8 +6478,6 @@ async function addStudentRecallCard() {
     }
     editingRecallCardId = '';
   } else {
-    const d = new Date();
-    const dateStr = `${d.getMonth() + 1}/${d.getDate()}`;
     const newId = `rc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     if (hasNewPhoto) {
       await saveRecallPhotoBlob(newId, pendingRecallPhotoDataUrl);
@@ -6388,7 +6488,9 @@ async function addStudentRecallCard() {
     recallCards.unshift({
       id: newId,
       origin: 'student',
-      date: dateStr,
+      createdIso,
+      date: shortDateStr,
+      dueDate,
       subj,
       unitId,
       title,
@@ -6423,6 +6525,9 @@ async function addStudentRecallCard() {
   clearPendingRecallPhoto();
   clearPendingRecallFrontPhoto();
   clearRecallMakerGraph();
+  const dResetEl = document.getElementById('new-recall-date'); if (dResetEl) dResetEl.value = '';
+  const dueResetEl = document.getElementById('new-recall-due-date'); if (dueResetEl) dueResetEl.value = '';
+  ensureDefaultRecallFormDates();
   renderRecallView();
   updateTerminalBadges();
   alert(existingCard ? 'カードの内容を更新しました！' : 'リコールカードを追加しました！覚えたら「✅ 覚えた！」で🗺️学習マップへ積み上がります。');
@@ -6437,6 +6542,11 @@ async function editRecallCard(cardId) {
   document.getElementById('new-recall-subj').value = c.subj || '英語';
   const resolvedUid = resolveCardUnitId(c);
   populateRecallUnitSelect(resolvedUid);
+  const rDates = resolveRecallDates(c);
+  const dEl = document.getElementById('new-recall-date');
+  const dueEl = document.getElementById('new-recall-due-date');
+  if (dEl) dEl.value = rDates.createdIso;
+  if (dueEl) dueEl.value = rDates.dueDate;
   const titleEl = document.getElementById('new-recall-title');
   if (titleEl) titleEl.value = c.title || '';
   document.getElementById('new-recall-q').value = c.q || '';
@@ -6668,21 +6778,32 @@ function buildRecallCardItemHtml(c) {
          <button type="button" style="border:none;background:rgba(255,255,255,0.75);color:#92400e;border-radius:5px;padding:2px 6px;font-size:0.68rem;font-weight:bold;cursor:pointer;white-space:nowrap;" onclick="editRecallMyRuleNote('${c.id}')">✎メモ</button>
        </div>`
     : '';
+  const rDates = resolveRecallDates(c);
+  const rcDeadlineCardCls = isDone ? '' : (rDates.cd.diffDays !== null && rDates.cd.diffDays < 0 ? 'is-rc-overdue' : (rDates.cd.diffDays === 0 ? 'is-rc-today' : ''));
+  const rcDeadlineStripHtml = isDone
+    ? `<div style="font-size:0.71rem;color:#64748b;margin-bottom:5px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+         <span>🗓 出題日：${rDates.dispCreated}</span>
+         <span>（期限：${rDates.dispDue}）</span>
+       </div>`
+    : `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:4px 8px;margin-bottom:6px;font-size:0.72rem;">
+         <span style="color:#475569;">🗓 出題：<strong>${rDates.dispCreated}</strong> → 期限：<strong>${rDates.dispDue}</strong></span>
+         <span class="hw-countdown-pill ${rDates.cd.pillClass}" style="font-size:0.69rem;padding:2px 8px;">${rDates.cd.label}</span>
+       </div>`;
   const safeQ = (c.q || '').replace(/</g, '&lt;').replace(/\n/g, '<br>');
   return `
-    <div class="recall-card-item ${isDone ? 'is-done' : ''} ${isRule ? 'is-myrule' : ''}">
+    <div class="recall-card-item ${isDone ? 'is-done' : ''} ${isRule ? 'is-myrule' : ''} ${rcDeadlineCardCls}">
       <div class="recall-card-top">
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;">
           <span class="subj-tag">${c.subj}</span>${originBadge}${unitBadge}${titleBadge}${qualityBadge}${missBadge}${photoBadge}
-          <span style="font-size:0.7rem;color:var(--muted);margin-left:4px;">${c.date || ''}</span>
         </div>
         <div style="display:flex;align-items:center;gap:4px;">
           <button type="button" class="btn-myrule-pin ${isRule ? 'active' : ''}" onclick="toggleRecallMyRule('${c.id}')" title="自分ルール帳へブックマーク登録／解除">${isRule ? '📌ルール済' : '📌ルール'}</button>
           ${statusBadge}
-          <button type="button" style="border:1px solid #cbd5e1;background:#ffffff;border-radius:6px;padding:2px 6px;color:#334155;cursor:pointer;font-size:0.72rem;font-weight:bold;" onclick="editRecallCard('${c.id}')" title="問題・答えを編集">✏️</button>
+          <button type="button" style="border:1px solid #cbd5e1;background:#ffffff;border-radius:6px;padding:2px 6px;color:#334155;cursor:pointer;font-size:0.72rem;font-weight:bold;" onclick="editRecallCard('${c.id}')" title="問題・答え・期限を編集">✏️</button>
           <button type="button" style="border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.82rem;" onclick="deleteRecallCard('${c.id}')" title="削除">🗑</button>
         </div>
       </div>
+      ${rcDeadlineStripHtml}
       ${ruleNoteHtml}
       <div class="recall-q">❓ ${safeQ}</div>
       ${buildRecallVisualBlockHtml(c.graphQ, c.svgQ)}
@@ -6745,7 +6866,11 @@ function renderRecallView() {
     : recallCards.filter(c => c.subj === recallSubjFilter);
 
   // リコール画面には「いま復習中（!c.done）」のみを表示し、覚えた済は🗺️学習マップへ卒業させる
-  const activeList = subjMatched.filter(c => !c.done);
+  const activeList = subjMatched.filter(c => !c.done).sort((a, b) => {
+    const da = resolveRecallDates(a).dueDate;
+    const db = resolveRecallDates(b).dueDate;
+    return da.localeCompare(db);
+  });
   const subjDoneCnt = subjMatched.filter(c => !!c.done).length;
   const elAct = document.getElementById('rc-cnt-active');
   if (elAct) elAct.innerText = activeList.length;
@@ -7095,19 +7220,27 @@ function renderTeacherMiniTestsInRecall() {
   }
   wrap.classList.remove('hidden');
   listEl.innerHTML = predictionSets.map((ps, idx) => {
+    const pDates = resolveRecallDates(ps);
+    const isClearedPred = (ps.tries || 0) > 0 && (ps.bestScore || 0) >= Math.ceil((ps.items.length || 1) * 0.8);
+    const cdPillHtml = isClearedPred
+      ? `<span class="status-pill pill-clear">🎉 合格クリア済</span>`
+      : `<span class="hw-countdown-pill ${pDates.cd.pillClass}" style="font-size:0.7rem;padding:2px 8px;">${pDates.cd.label}</span>`;
     const statusHtml = ps.tries
       ? `<span class="status-pill pill-clear">最高 ${ps.bestScore}/${ps.items.length}問 (${Math.round((ps.bestScore / Math.max(ps.items.length, 1)) * 100)}%)</span>`
       : `<span class="status-pill pill-essential">🆕 未受験</span>`;
     return `
       <div class="pred-set-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-          <span class="subj-tag" style="background:#e0e7ff;color:#3730a3;">${ps.subj || '総合'}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <span class="subj-tag" style="background:#e0e7ff;color:#3730a3;">${ps.subj || '総合'}</span>
+            ${cdPillHtml}
+          </div>
           ${statusHtml}
         </div>
         <div class="pred-set-title">${ps.title}</div>
         <div class="pred-set-meta">
-          <span>全 ${ps.items.length} 問 ／ 配信日: ${ps.date || ''}</span>
-          <span>受験回数: ${ps.tries || 0}回</span>
+          <span>🗓 出題: ${pDates.dispCreated} → <strong>期限: ${pDates.dispDue}</strong></span>
+          <span>全 ${ps.items.length} 問（受験 ${ps.tries || 0}回）</span>
         </div>
         <button type="button" class="btn-part-start" onclick="startPredictionQuiz(${idx})">
           ▶ この確認・予想テストに挑戦する
@@ -7621,10 +7754,16 @@ function importFromTeacherCode() {
             } else if (title) {
               unitId = autoMatchUnitId(subj, title);
             }
+            const rcCreatedIso = normalizeToIsoDate(rc.createdIso || rc.date || (pushObj.report && pushObj.report.date) || '');
+            const rcDueIso = rc.dueDate ? normalizeToIsoDate(rc.dueDate) : addDaysToIsoDate(rcCreatedIso, 7);
+            const rcParts = rcCreatedIso.split('-').map(Number);
+            const rcShortDate = rc.date || ((rcParts.length === 3 && rcParts[1]) ? `${rcParts[1]}/${rcParts[2]}` : rcCreatedIso);
             recallCards.unshift({
               id: rc.id || `rc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
               origin: rc.origin === 'student' ? 'student' : 'teacher',
-              date: rc.date || '',
+              createdIso: rcCreatedIso,
+              date: rcShortDate,
+              dueDate: rcDueIso,
               subj,
               unitId,
               title,
@@ -7700,11 +7839,15 @@ function importFromTeacherCode() {
         pushObj.preds.forEach(ps => {
           const exists = predictionSets.some(x => x.id === ps.id || x.title === ps.title);
           if (!exists && Array.isArray(ps.items)) {
+            const psCreatedIso = normalizeToIsoDate(ps.createdIso || ps.date || (pushObj.report && pushObj.report.date) || '');
+            const psDueIso = ps.dueDate ? normalizeToIsoDate(ps.dueDate) : addDaysToIsoDate(psCreatedIso, 7);
             predictionSets.unshift({
               id: ps.id || `ps_${Date.now()}`,
               title: ps.title || '予想問題セット',
               subj: ps.subj || '総合',
-              date: ps.date || '',
+              createdIso: psCreatedIso,
+              date: ps.date || psCreatedIso.slice(5).replace('-', '/'),
+              dueDate: psDueIso,
               items: ps.items,
               bestScore: 0,
               tries: 0
@@ -7786,6 +7929,7 @@ function copyUnifiedTerminalReport() {
 
 // 初期起動
 loadTerminalExtra();
+ensureDefaultRecallFormDates();
 populateRecallUnitSelect();
 updateTerminalBadges();
 loadSRS();
