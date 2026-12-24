@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>プレインズ 学習ターミナル v7.3｜学楽塾ブレインズ 蒲生校</title>
+  <title>プレインズ 学習ターミナル v7.4｜学楽塾ブレインズ 蒲生校</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -654,16 +654,16 @@
     .delta-down { background: #fee2e2; color: #991b1b; }
     .delta-same { background: #f1f5f9; color: #475569; }
 
-    /* 生徒・保護者情報ターミナル 大モード切り替えバー（6タブ：英単語/リコール/指導報告/学習マップ/テスト目標/連携） */
+    /* 生徒・保護者情報ターミナル 大モード切り替えバー（7タブ：英単語/リコール/宿題/指導報告/マップ/テスト目標/連携） */
     .terminal-mode-bar {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       padding: 4px; border-radius: 14px; margin-bottom: 14px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
     }
     .tmode-btn {
-      padding: 6px 1px; border: none; border-radius: 9px;
-      background: transparent; color: #94a3b8; font-weight: bold; font-size: 0.59rem;
+      padding: 6px 0px; border: none; border-radius: 9px;
+      background: transparent; color: #94a3b8; font-weight: bold; font-size: 0.55rem;
       cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
       position: relative; transition: 0.18s; line-height: 1.15; white-space: nowrap;
     }
@@ -994,6 +994,84 @@
     .recall-visual-box svg {
       width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;
     }
+
+    /* ================= 🏠 宿題登録・期限カウントダウン・講師確認消込タブ ================= */
+    .hw-hero {
+      background: linear-gradient(135deg, #b45309 0%, #ea580c 100%);
+      color: #ffffff; border-radius: 14px; padding: 14px 15px; margin-bottom: 14px;
+      box-shadow: 0 6px 15px -3px rgba(234, 88, 12, 0.3);
+    }
+    .hw-hero h2 {
+      margin: 0 0 5px; font-size: 1.02rem; color: #fef08a;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .hw-hero p { margin: 0; font-size: 0.77rem; line-height: 1.45; opacity: 0.96; }
+
+    .hw-form-card {
+      background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 14px;
+      padding: 13px; margin-bottom: 14px;
+    }
+    .hw-field-lbl {
+      font-size: 0.72rem; font-weight: 900; color: #92400e; display: block; margin-bottom: 3px;
+    }
+    .hw-quick-due-row {
+      display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px;
+    }
+    .hw-quick-btn {
+      border: 1px solid #fcd34d; background: #ffffff; color: #b45309;
+      border-radius: 6px; padding: 3px 8px; font-size: 0.69rem; font-weight: bold; cursor: pointer;
+    }
+    .hw-quick-btn:active { background: #fef3c7; }
+
+    .hw-item-card {
+      background: #ffffff; border: 1.8px solid #e2e8f0; border-radius: 13px;
+      padding: 12px 13px; margin-bottom: 10px;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s, opacity 0.2s, border-color 0.2s;
+    }
+    .hw-item-card.is-overdue { border-color: #fca5a5; background: linear-gradient(to right, #fef2f2 0%, #ffffff 35%); }
+    .hw-item-card.is-today   { border-color: #fdba74; background: linear-gradient(to right, #fff7ed 0%, #ffffff 35%); }
+    .hw-item-card.is-student-done { border-color: #6ee7b7; background: linear-gradient(to right, #ecfdf5 0%, #ffffff 40%); }
+    .hw-item-card.fading-out { opacity: 0; transform: scale(0.95); }
+
+    .hw-countdown-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px 9px; border-radius: 99px; font-size: 0.74rem; font-weight: 900; white-space: nowrap;
+    }
+    .hw-cd-overdue { background: #dc2626; color: #ffffff; box-shadow: 0 2px 5px rgba(220, 38, 38, 0.28); }
+    .hw-cd-today   { background: #ea580c; color: #ffffff; box-shadow: 0 2px 5px rgba(234, 88, 12, 0.28); }
+    .hw-cd-soon    { background: #fef3c7; color: #b45309; border: 1.5px solid #f59e0b; }
+    .hw-cd-safe    { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .hw-cd-none    { background: #f1f5f9; color: #475569; }
+
+    .hw-range-title {
+      font-size: 0.93rem; font-weight: 900; color: #0f172a; margin: 7px 0 5px; line-height: 1.4;
+    }
+    .hw-meta-line {
+      font-size: 0.73rem; color: #64748b; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 9px;
+    }
+    .hw-action-grid {
+      display: grid; grid-template-columns: 1fr 1.25fr; gap: 7px; align-items: stretch;
+    }
+    @media (max-width: 400px) {
+      .hw-action-grid { grid-template-columns: 1fr; }
+    }
+    .btn-hw-self-done {
+      padding: 9px 8px; border-radius: 9px; border: 1.5px solid #cbd5e1;
+      background: #f8fafc; color: #334155; font-size: 0.76rem; font-weight: 800;
+      cursor: pointer; transition: 0.15s; text-align: center;
+    }
+    .btn-hw-self-done.done {
+      border-color: #10b981; background: #d1fae5; color: #065f46;
+    }
+    .btn-hw-teacher-verify {
+      padding: 9px 10px; border-radius: 9px; border: none;
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #ffffff; font-size: 0.77rem; font-weight: 900;
+      cursor: pointer; box-shadow: 0 3px 8px rgba(16, 185, 129, 0.25);
+      transition: 0.15s; text-align: center;
+    }
+    .btn-hw-teacher-verify:active { transform: scale(0.97); }
   </style>
 </head>
 <body>
@@ -1003,10 +1081,10 @@
   <div id="home-screen">
     <div class="header-wrap">
       <div class="school-tag">学楽塾ブレインズ 蒲生校 生徒情報ターミナル</div>
-      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.3</span></h1>
+      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.4</span></h1>
     </div>
 
-    <!-- 大モード切り替えバー（英単語 / リコール / 指導報告 / 学習マップ / テスト目標 / 連携） -->
+    <!-- 大モード切り替えバー（英単語 / リコール / 宿題 / 指導報告 / マップ / テスト目標 / 連携） -->
     <div class="terminal-mode-bar">
       <button type="button" class="tmode-btn active" id="tmode-btn-vocab" onclick="switchTerminalMode('vocab')">
         <span class="tmode-ico">📖</span><span>英単語</span>
@@ -1015,20 +1093,24 @@
         <span class="tmode-ico">🧠</span><span>リコール</span>
         <span class="tmode-dot hidden" id="badge-due-recall">0</span>
       </button>
+      <button type="button" class="tmode-btn" id="tmode-btn-hw" onclick="switchTerminalMode('hw')">
+        <span class="tmode-ico">🏠</span><span>宿題</span>
+        <span class="tmode-dot hidden" id="badge-active-hw" style="background:#ea580c;">0</span>
+      </button>
       <button type="button" class="tmode-btn" id="tmode-btn-report" onclick="switchTerminalMode('report')">
         <span class="tmode-ico">📩</span><span>指導報告</span>
         <span class="tmode-dot hidden" id="badge-pending-hw" style="background:#0284c7;">0</span>
       </button>
       <button type="button" class="tmode-btn" id="tmode-btn-map" onclick="switchTerminalMode('map')">
-        <span class="tmode-ico">🗺️</span><span>学習マップ</span>
+        <span class="tmode-ico">🗺️</span><span>マップ</span>
         <span class="tmode-dot hidden" id="badge-map-stack" style="background:#0d9488;">0</span>
       </button>
       <button type="button" class="tmode-btn" id="tmode-btn-pred" onclick="switchTerminalMode('pred')">
-        <span class="tmode-ico">📊</span><span>テスト目標</span>
+        <span class="tmode-ico">📊</span><span>テスト</span>
         <span class="tmode-dot hidden" id="badge-new-pred">0</span>
       </button>
       <button type="button" class="tmode-btn" id="tmode-btn-sync" onclick="switchTerminalMode('sync')">
-        <span class="tmode-ico">🔄</span><span>連携・報告</span>
+        <span class="tmode-ico">🔄</span><span>連携</span>
       </button>
     </div>
 
@@ -1539,6 +1621,100 @@
         <button type="button" class="subj-chip" onclick="filterRecallSubj('社会', this)">社会</button>
       </div>
       <div id="recall-stock-list"></div>
+    </div>
+
+    <!-- ②-A1.5 🏠 生徒の宿題登録・期限カウントダウン・講師確認消込タブ -->
+    <div id="terminal-panel-hw" class="hidden">
+      <div class="hw-hero">
+        <h2>
+          <span>🏠 宿題リスト・期限管理</span>
+          <span class="mission-badge" id="hw-hero-count-badge">残り 0件</span>
+        </h2>
+        <p>
+          出た宿題の「期限日時・科目・単元（範囲・ページ数）」を登録しておこう！<br>
+          期限までの残り日数が自動で表示され、授業で先生にノートを見せて<strong>「👨‍🏫 講師：やったのを確認しました」</strong>を押してもらうとリストからクリア（消去）されます！
+        </p>
+      </div>
+
+      <!-- 生徒による宿題登録フォーム -->
+      <div class="hw-form-card">
+        <div class="section-title" id="hw-form-heading" style="color:#92400e;margin-bottom:8px;">➕ 新しい宿題を登録する</div>
+        <input type="hidden" id="editing-hw-id" value="">
+
+        <div style="display:grid;grid-template-columns:1fr 1.25fr 0.9fr;gap:6px;margin-bottom:8px;">
+          <div>
+            <label class="hw-field-lbl" for="hw-subj-input">① 科目</label>
+            <select id="hw-subj-input" class="report-input" style="border-color:#fcd34d;padding:7px 8px;background:#fff;">
+              <option value="英語">英語</option>
+              <option value="数学">数学</option>
+              <option value="国語">国語</option>
+              <option value="理科">理科</option>
+              <option value="社会">社会</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <div>
+            <label class="hw-field-lbl" for="hw-due-date-input">② 提出期限（日付）</label>
+            <input type="date" id="hw-due-date-input" class="report-input" style="border-color:#fcd34d;padding:6px 7px;background:#fff;font-size:0.8rem;">
+          </div>
+          <div>
+            <label class="hw-field-lbl" for="hw-due-time-input">時間（任意）</label>
+            <input type="time" id="hw-due-time-input" class="report-input" style="border-color:#fcd34d;padding:6px 6px;background:#fff;font-size:0.8rem;" placeholder="17:30">
+          </div>
+        </div>
+
+        <div class="hw-quick-due-row" style="margin-bottom:9px;">
+          <span style="font-size:0.69rem;color:#92400e;font-weight:bold;align-self:center;">期限ワンタップ：</span>
+          <button type="button" class="hw-quick-btn" onclick="setHwQuickDueDays(1)">明日</button>
+          <button type="button" class="hw-quick-btn" onclick="setHwQuickDueDays(3)">3日後</button>
+          <button type="button" class="hw-quick-btn" onclick="setHwQuickDueDays(7)">1週間後(来週)</button>
+          <button type="button" class="hw-quick-btn" onclick="setHwQuickDueDays(0)">今日中</button>
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <label class="hw-field-lbl" for="hw-range-input">③ 単元・教材名・範囲・ページ数</label>
+          <input type="text" id="hw-range-input" class="report-input" style="border-color:#fcd34d;background:#fff;margin:0;" placeholder="例：数学ワーク 一次関数 p.42〜45（丸つけ・直しまで）">
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="hw-field-lbl" for="hw-memo-input">メモ・注意点（任意）</label>
+          <input type="text" id="hw-memo-input" class="report-input" style="border-color:#e2e8f0;background:#fff;margin:0;font-weight:normal;font-size:0.8rem;" placeholder="例：途中の式を必ずノートに残す／わからない問題は印をつける">
+        </div>
+
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="btn-save-hw-task" class="btn-save-custom" style="flex:2;background:#ea580c;padding:11px;font-size:0.88rem;" onclick="saveStudentHomeworkTask()">
+            ＋ この宿題をリストに追加する
+          </button>
+          <button type="button" id="btn-cancel-hw-edit" class="btn-sub hidden" style="flex:1;" onclick="cancelEditHomeworkTask()">
+            キャンセル
+          </button>
+        </div>
+      </div>
+
+      <!-- 教科フィルタ -->
+      <div class="section-header">
+        <div class="section-title">📋 いま出ている宿題一覧（期限が近い順）</div>
+      </div>
+      <div class="subj-filter-row" id="hw-subj-filters">
+        <button type="button" class="subj-chip active" onclick="filterHomeworkSubj('ALL', this)">全教科</button>
+        <button type="button" class="subj-chip" onclick="filterHomeworkSubj('英語', this)">英語</button>
+        <button type="button" class="subj-chip" onclick="filterHomeworkSubj('数学', this)">数学</button>
+        <button type="button" class="subj-chip" onclick="filterHomeworkSubj('国語', this)">国語</button>
+        <button type="button" class="subj-chip" onclick="filterHomeworkSubj('理科', this)">理科</button>
+        <button type="button" class="subj-chip" onclick="filterHomeworkSubj('社会', this)">社会</button>
+        <button type="button" class="subj-chip" onclick="filterHomeworkSubj('その他', this)">その他</button>
+      </div>
+
+      <!-- 未確認（アクティブ）宿題リスト -->
+      <div id="hw-active-list"></div>
+
+      <!-- 講師確認済みの履歴（折りたたみ・誤タップ時の元に戻す用） -->
+      <details id="hw-verified-history-box" class="backup-box hidden" style="background:#f8fafc;border-color:#cbd5e1;padding:10px 12px;margin-top:12px;">
+        <summary style="font-size:0.78rem;font-weight:bold;color:#475569;cursor:pointer;">
+          ✅ 先生に確認してもらった宿題履歴（直近 <span id="hw-verified-cnt">0</span>件）※誤タップ時はここから戻せます
+        </summary>
+        <div id="hw-verified-list" style="margin-top:8px;"></div>
+      </details>
     </div>
 
     <!-- ②-A2 📩 保護者様・生徒共有「指導報告・宿題帳」画面 -->
@@ -4441,6 +4617,7 @@ function importProgress() {
       if (parsed.t) customTitleParts = { ...customTitleParts, ...parsed.t };
       if (parsed.p) studentProfile = { ...studentProfile, ...parsed.p };
       if (parsed.y) dailyStudySec = { ...parsed.y };
+      if (Array.isArray(parsed.hw)) { homeworkTasks = parsed.hw; saveTerminalExtra(); }
       if (parsed.um && typeof parsed.um === 'object') {
         unitMapState.levels = { ...(unitMapState.levels || {}), ...parsed.um };
         saveTerminalExtra();
@@ -4652,7 +4829,8 @@ function buildCompactBackupObj(maxSrs = 9999) {
     c: customDecks,
     t: customTitleParts,
     p: studentProfile,
-    y: dailyStudySec
+    y: dailyStudySec,
+    hw: homeworkTasks.slice(0, 30)
   };
 }
 
@@ -4737,6 +4915,7 @@ function buildTeacherReportPayload() {
       goal: (typeof goalSettings !== 'undefined' ? goalSettings : undefined),
       ex: (typeof examRecords !== 'undefined' ? examRecords : []).slice(0, 8).map(e => [e.date, e.type, e.title, e.total, e.ja, e.math, e.soc, e.sci, e.en, e.memo || '']),
       lr: (typeof lessonReports !== 'undefined' ? lessonReports : []).slice(0, 5).map(r => [r.date, r.subj, r.unit || '', (r.homework || []).filter(h => h.done).length, (r.homework || []).length]),
+      hwt: { active: (typeof homeworkTasks !== 'undefined' ? homeworkTasks : []).slice(0, 12).map(h => [h.subj, h.dueDate, h.dueTime || '', h.range, h.studentDone ? 1 : 0]), verifiedCnt: (typeof verifiedHomeworkHistory !== 'undefined' ? verifiedHomeworkHistory.length : 0) },
       pak: buildCompactBackupObj(maxSrsForLine)
     };
     fullText = `${headerText}\nBRAINS_REPORT:${JSON.stringify(jsonObj)}`;
@@ -5020,6 +5199,9 @@ const TMAP_LEVELS = {
 
 let recallCards = [];     // [ { id, date, subj, unitId, title, teacher, q, a, hasPhoto, hasPhotoQ, graphQ, graphA, svgQ, svgA, myRule, myRuleNote, done, doneDate, stage, nextDue, missCount } ]
 let lessonReports = [];   // [ { id, date, time, subj, teacher, unit, taught, homework:[{text, done}], comment, recallCount } ]
+let homeworkTasks = [];   // [ { id, createdDate, dueDate, dueTime, subj, range, memo, studentDone, source } ]
+let verifiedHomeworkHistory = []; // [ { ...task, verifiedAt } ] 直近30件保持（誤操作復元＆講師レポート用）
+let hwSubjFilter = 'ALL';
 let predictionSets = [];  // [ { id, title, subj, date, items:[{q, choices, ans, exp}], bestScore, tries } ]
 let goalSettings = { school: '', targetTotal: 350, note: '', updatedByTeacher: '' };
 let examRecords = [];     // [ { id, date, type, title, ja, math, soc, sci, en, total, memo } ]
@@ -5143,6 +5325,8 @@ function loadTerminalExtra() {
       const p = JSON.parse(raw);
       recallCards = p.recallCards || [];
       lessonReports = p.lessonReports || [];
+      homeworkTasks = p.homeworkTasks || [];
+      verifiedHomeworkHistory = p.verifiedHomeworkHistory || [];
       predictionSets = p.predictionSets || [];
       if (p.goalSettings) goalSettings = { ...goalSettings, ...p.goalSettings };
       examRecords = p.examRecords || [];
@@ -5169,6 +5353,8 @@ function saveTerminalExtra() {
     localStorage.setItem(TERMINAL_EXTRA_KEY, JSON.stringify({
       recallCards,
       lessonReports,
+      homeworkTasks,
+      verifiedHomeworkHistory,
       predictionSets,
       goalSettings,
       examRecords,
@@ -5179,7 +5365,7 @@ function saveTerminalExtra() {
 }
 
 function switchTerminalMode(modeName) {
-  ['vocab', 'recall', 'report', 'map', 'pred', 'sync'].forEach(m => {
+  ['vocab', 'recall', 'hw', 'report', 'map', 'pred', 'sync'].forEach(m => {
     const btn = document.getElementById(`tmode-btn-${m}`);
     const panel = document.getElementById(`terminal-panel-${m}`);
     if (btn) btn.classList.toggle('active', m === modeName);
@@ -5188,6 +5374,10 @@ function switchTerminalMode(modeName) {
   if (modeName === 'recall') {
     populateRecallUnitSelect();
     renderRecallView();
+  }
+  if (modeName === 'hw') {
+    ensureDefaultHwDueDate();
+    renderHomeworkTabView();
   }
   if (modeName === 'report') renderLessonReportsView();
   if (modeName === 'map') renderTerminalMapView();
@@ -5212,6 +5402,13 @@ function updateTerminalBadges() {
     bRec.classList.toggle('hidden', totalRecallBadge === 0);
   }
 
+  const activeHwCnt = (homeworkTasks || []).length;
+  const bHw = document.getElementById('badge-active-hw');
+  if (bHw) {
+    bHw.innerText = activeHwCnt;
+    bHw.classList.toggle('hidden', activeHwCnt === 0);
+  }
+
   let pendingHwCnt = 0;
   (lessonReports || []).forEach(rep => {
     (rep.homework || []).forEach(h => { if (!h.done) pendingHwCnt++; });
@@ -5231,11 +5428,17 @@ function updateTerminalBadges() {
   const strip = document.getElementById('terminal-quick-strip');
   const stripText = document.getElementById('terminal-quick-strip-text');
   if (strip && stripText) {
-    if (dueRec > 0 || newPred > 0) {
+    const urgentHw = (homeworkTasks || []).filter(h => {
+      const info = computeHwDeadlineInfo(h.dueDate, h.dueTime);
+      return info.diffDays !== null && info.diffDays <= 1 && !h.studentDone;
+    }).length;
+    if (dueRec > 0 || newPred > 0 || urgentHw > 0) {
       const parts = [];
+      if (urgentHw > 0) parts.push(`🏠 期限間近の宿題 ${urgentHw}件`);
       if (dueRec > 0) parts.push(`🧠 授業リコール復習 ${dueRec}問`);
-      if (newPred > 0) parts.push(`🎯 先生からの確認テスト ${newPred}件`);
+      if (newPred > 0) parts.push(`🎯 確認テスト ${newPred}件`);
       stripText.innerText = parts.join(' ／ ');
+      strip.onclick = () => switchTerminalMode((urgentHw > 0 && dueRec === 0 && newPred === 0) ? 'hw' : 'recall');
       strip.classList.remove('hidden');
     } else {
       strip.classList.add('hidden');
@@ -5547,6 +5750,317 @@ async function hydrateFrontRecallPhotos(scopeRoot = document) {
     if (url) {
       sl.innerHTML = `<img src="${url}" class="recall-photo-thumb" style="margin:6px 0;" alt="問題図">`;
     }
+  }
+}
+
+
+// ================= 🏠 生徒の宿題登録・期限カウントダウン・講師「確認しました」消込ロジック =================
+function formatLocalIsoDate(dObj) {
+  const y = dObj.getFullYear();
+  const m = String(dObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function ensureDefaultHwDueDate() {
+  const el = document.getElementById('hw-due-date-input');
+  if (el && !el.value) {
+    const d = new Date();
+    d.setDate(d.getDate() + 7); // デフォルトは1週間後（次回授業目安）
+    el.value = formatLocalIsoDate(d);
+  }
+}
+
+function setHwQuickDueDays(offsetDays) {
+  const el = document.getElementById('hw-due-date-input');
+  if (!el) return;
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  el.value = formatLocalIsoDate(d);
+}
+
+function formatJapaneseDateWithDow(isoDateStr, timeStr) {
+  if (!isoDateStr) return '期限未設定';
+  const parts = isoDateStr.split('-').map(Number);
+  if (parts.length !== 3 || !parts[0]) return isoDateStr;
+  const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+  const dows = ['日', '月', '火', '水', '木', '金', '土'];
+  const base = `${parts[1]}/${parts[2]}(${dows[dt.getDay()]})`;
+  return timeStr ? `${base} ${timeStr}` : base;
+}
+
+function computeHwDeadlineInfo(dueDateStr, dueTimeStr) {
+  if (!dueDateStr) {
+    return { diffDays: null, label: '期限なし', pillClass: 'hw-cd-none', cardClass: '' };
+  }
+  const parts = dueDateStr.split('-').map(Number);
+  if (parts.length !== 3 || !parts[0]) {
+    return { diffDays: null, label: dueDateStr, pillClass: 'hw-cd-none', cardClass: '' };
+  }
+  const now = new Date();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dueMidnight = new Date(parts[0], parts[1] - 1, parts[2]);
+  const diffDays = Math.round((dueMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
+
+  if (diffDays < 0) {
+    return {
+      diffDays,
+      label: `⚠️ 期限超過（${Math.abs(diffDays)}日遅れ）`,
+      pillClass: 'hw-cd-overdue',
+      cardClass: 'is-overdue'
+    };
+  }
+  if (diffDays === 0) {
+    if (dueTimeStr) {
+      const [hh, mm] = dueTimeStr.split(':').map(Number);
+      const dueExact = new Date(parts[0], parts[1] - 1, parts[2], hh || 23, mm || 59);
+      const diffMs = dueExact - now;
+      if (diffMs < 0) {
+        return { diffDays: -0.1, label: `⚠️ 本日 ${dueTimeStr} 期限超過！`, pillClass: 'hw-cd-overdue', cardClass: 'is-overdue' };
+      }
+      const remHrs = Math.floor(diffMs / (1000 * 60 * 60));
+      const remMins = Math.max(1, Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60)));
+      const tLabel = remHrs > 0 ? `🔥 今日 ${dueTimeStr}まで（あと${remHrs}時間${remMins}分！）` : `🔥 今日 ${dueTimeStr}まで（あと${remMins}分！）`;
+      return { diffDays: 0, label: tLabel, pillClass: 'hw-cd-today', cardClass: 'is-today' };
+    }
+    return { diffDays: 0, label: '🔥 今日が期限！', pillClass: 'hw-cd-today', cardClass: 'is-today' };
+  }
+  if (diffDays === 1) {
+    return { diffDays: 1, label: '⏰ あと1日！（明日）', pillClass: 'hw-cd-soon', cardClass: '' };
+  }
+  if (diffDays <= 3) {
+    return { diffDays, label: `⏰ あと${diffDays}日！`, pillClass: 'hw-cd-soon', cardClass: '' };
+  }
+  return { diffDays, label: `📅 あと${diffDays}日`, pillClass: 'hw-cd-safe', cardClass: '' };
+}
+
+function saveStudentHomeworkTask() {
+  const subj = document.getElementById('hw-subj-input').value || '英語';
+  const dueDate = document.getElementById('hw-due-date-input').value || '';
+  const dueTime = document.getElementById('hw-due-time-input').value || '';
+  const range = document.getElementById('hw-range-input').value.trim();
+  const memo = document.getElementById('hw-memo-input').value.trim();
+  const editId = document.getElementById('editing-hw-id').value;
+
+  if (!dueDate) {
+    alert('「② 提出期限（日付）」を選択してください！');
+    document.getElementById('hw-due-date-input').focus();
+    return;
+  }
+  if (!range) {
+    alert('「③ 単元・教材名・範囲・ページ数」を入力してください！\n（例：数学ワーク 一次関数 p.42〜45）');
+    document.getElementById('hw-range-input').focus();
+    return;
+  }
+
+  if (editId) {
+    const target = homeworkTasks.find(h => h.id === editId);
+    if (target) {
+      target.subj = subj;
+      target.dueDate = dueDate;
+      target.dueTime = dueTime;
+      target.range = range;
+      target.memo = memo;
+    }
+    cancelEditHomeworkTask();
+  } else {
+    const now = new Date();
+    const createdStr = `${now.getMonth() + 1}/${now.getDate()}`;
+    homeworkTasks.push({
+      id: `hw_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      createdDate: createdStr,
+      dueDate,
+      dueTime,
+      subj,
+      range,
+      memo,
+      studentDone: false,
+      source: 'student'
+    });
+    document.getElementById('hw-range-input').value = '';
+    document.getElementById('hw-memo-input').value = '';
+  }
+
+  saveTerminalExtra();
+  renderHomeworkTabView();
+  updateTerminalBadges();
+}
+
+function editHomeworkTask(hwId) {
+  const t = homeworkTasks.find(h => h.id === hwId);
+  if (!t) return;
+  document.getElementById('editing-hw-id').value = t.id;
+  document.getElementById('hw-subj-input').value = t.subj || '英語';
+  document.getElementById('hw-due-date-input').value = t.dueDate || '';
+  document.getElementById('hw-due-time-input').value = t.dueTime || '';
+  document.getElementById('hw-range-input').value = t.range || '';
+  document.getElementById('hw-memo-input').value = t.memo || '';
+  document.getElementById('hw-form-heading').innerText = '✏️ 宿題の内容・期限を修正中';
+  document.getElementById('btn-save-hw-task').innerText = '💾 宿題の修正を保存する';
+  document.getElementById('btn-cancel-hw-edit').classList.remove('hidden');
+  document.getElementById('hw-range-input').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function cancelEditHomeworkTask() {
+  document.getElementById('editing-hw-id').value = '';
+  document.getElementById('hw-range-input').value = '';
+  document.getElementById('hw-memo-input').value = '';
+  document.getElementById('hw-form-heading').innerText = '➕ 新しい宿題を登録する';
+  document.getElementById('btn-save-hw-task').innerText = '＋ この宿題をリストに追加する';
+  document.getElementById('btn-cancel-hw-edit').classList.add('hidden');
+}
+
+function toggleHomeworkStudentDone(hwId) {
+  const t = homeworkTasks.find(h => h.id === hwId);
+  if (!t) return;
+  t.studentDone = !t.studentDone;
+  saveTerminalExtra();
+  renderHomeworkTabView();
+  updateTerminalBadges();
+}
+
+// 👨‍🏫 講師が「やったのを確認しました」ボタンをポチッと押すとリストから消える！
+function verifyAndClearHomeworkByTeacher(hwId) {
+  const idx = homeworkTasks.findIndex(h => h.id === hwId);
+  if (idx === -1) return;
+  const task = homeworkTasks[idx];
+  const cardEl = document.getElementById(`hw-card-${hwId}`);
+  const doRemove = () => {
+    const removed = homeworkTasks.splice(idx, 1)[0];
+    if (removed) {
+      const d = new Date();
+      const verifiedAt = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      verifiedHomeworkHistory.unshift({ ...removed, studentDone: true, verifiedAt });
+      if (verifiedHomeworkHistory.length > 30) verifiedHomeworkHistory = verifiedHomeworkHistory.slice(0, 30);
+    }
+    saveTerminalExtra();
+    renderHomeworkTabView();
+    updateTerminalBadges();
+  };
+  if (cardEl) {
+    cardEl.classList.add('fading-out');
+    setTimeout(doRemove, 180);
+  } else {
+    doRemove();
+  }
+}
+
+function restoreVerifiedHomework(hwId) {
+  const idx = verifiedHomeworkHistory.findIndex(h => h.id === hwId);
+  if (idx === -1) return;
+  const restored = verifiedHomeworkHistory.splice(idx, 1)[0];
+  delete restored.verifiedAt;
+  homeworkTasks.push(restored);
+  saveTerminalExtra();
+  renderHomeworkTabView();
+  updateTerminalBadges();
+}
+
+function deleteHomeworkTaskByStudent(hwId) {
+  if (!confirm('登録したこの宿題を削除しますか？（※終わった宿題は先生が「確認しました」を押すとクリアされます）')) return;
+  homeworkTasks = homeworkTasks.filter(h => h.id !== hwId);
+  if (document.getElementById('editing-hw-id').value === hwId) cancelEditHomeworkTask();
+  saveTerminalExtra();
+  renderHomeworkTabView();
+  updateTerminalBadges();
+}
+
+function filterHomeworkSubj(subj, btnEl) {
+  hwSubjFilter = subj;
+  document.querySelectorAll('#hw-subj-filters .subj-chip').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderHomeworkTabView();
+}
+
+function renderHomeworkTabView() {
+  const badge = document.getElementById('hw-hero-count-badge');
+  const totalActive = (homeworkTasks || []).length;
+  const doneWaitingVerify = (homeworkTasks || []).filter(h => h.studentDone).length;
+  if (badge) {
+    badge.innerText = totalActive === 0
+      ? '宿題 0件'
+      : (doneWaitingVerify > 0 ? `残り ${totalActive}件（確認待ち${doneWaitingVerify}）` : `残り ${totalActive}件`);
+  }
+
+  const listEl = document.getElementById('hw-active-list');
+  if (!listEl) return;
+
+  const filtered = (hwSubjFilter === 'ALL'
+    ? [...(homeworkTasks || [])]
+    : (homeworkTasks || []).filter(h => h.subj === hwSubjFilter)
+  ).sort((a, b) => {
+    const da = `${a.dueDate || '9999-99-99'} ${a.dueTime || '23:59'}`;
+    const db = `${b.dueDate || '9999-99-99'} ${b.dueTime || '23:59'}`;
+    return da.localeCompare(db);
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="padding:22px 14px;text-align:center;color:var(--muted);font-size:0.82rem;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;line-height:1.55;">
+      ${totalActive === 0 ? '🎉 現在残っている宿題はありません！<br>新しい宿題が出たら上のフォームから期限と範囲を登録しよう！' : 'この教科の未確認の宿題はありません。'}
+    </div>`;
+  } else {
+    listEl.innerHTML = filtered.map(h => {
+      const cd = computeHwDeadlineInfo(h.dueDate, h.dueTime);
+      const dueFmt = formatJapaneseDateWithDow(h.dueDate, h.dueTime);
+      const safeRange = String(h.range || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const safeMemo = String(h.memo || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const cardStateCls = h.studentDone ? 'is-student-done' : cd.cardClass;
+      const cdLabel = h.studentDone ? `✨ 完了・先生の確認待ち（期限 ${dueFmt}）` : cd.label;
+      const cdPillCls = h.studentDone ? 'hw-cd-safe' : cd.pillClass;
+
+      return `
+        <div class="hw-item-card ${cardStateCls}" id="hw-card-${h.id}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span class="subj-tag" style="background:#ffedd5;color:#9a3412;font-size:0.72rem;">${String(h.subj || '英語').replace(/</g, '&lt;')}</span>
+              <span class="hw-countdown-pill ${cdPillCls}">${cdLabel}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button type="button" style="border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:2px 6px;font-size:0.7rem;cursor:pointer;" onclick="editHomeworkTask('${h.id}')" title="編集">✏️</button>
+              <button type="button" style="border:none;background:transparent;color:#94a3b8;font-size:0.8rem;cursor:pointer;" onclick="deleteHomeworkTaskByStudent('${h.id}')" title="削除">🗑</button>
+            </div>
+          </div>
+
+          <div class="hw-range-title">📖 ${safeRange}</div>
+          ${safeMemo ? `<div style="font-size:0.76rem;color:#475569;background:#f8fafc;border-radius:6px;padding:5px 8px;margin-bottom:7px;">💡 ${safeMemo}</div>` : ''}
+
+          <div class="hw-meta-line">
+            <span>🗓 期限：<strong>${dueFmt}</strong></span>
+            ${h.createdDate ? `<span>（登録日：${String(h.createdDate).replace(/</g, '&lt;')}）</span>` : ''}
+            ${h.source === 'teacher' ? `<span style="color:#0369a1;font-weight:bold;">👨‍🏫 先生配信</span>` : ''}
+          </div>
+
+          <div class="hw-action-grid">
+            <button type="button" class="btn-hw-self-done ${h.studentDone ? 'done' : ''}" onclick="toggleHomeworkStudentDone('${h.id}')">
+              ${h.studentDone ? '🙋‍♂️ 終わった済！（ノート提出）' : '☐ 自分で終わったらチェック'}
+            </button>
+            <button type="button" class="btn-hw-teacher-verify" onclick="verifyAndClearHomeworkByTeacher('${h.id}')">
+              👨‍🏫 講師：やったのを確認しました ✨
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 講師確認済み履歴セクション（誤タップ復元用）
+  const histBox = document.getElementById('hw-verified-history-box');
+  const histCnt = document.getElementById('hw-verified-cnt');
+  const histList = document.getElementById('hw-verified-list');
+  if (histBox && histList) {
+    const vList = verifiedHomeworkHistory || [];
+    histBox.classList.toggle('hidden', vList.length === 0);
+    if (histCnt) histCnt.innerText = vList.length;
+    histList.innerHTML = vList.slice(0, 15).map(v => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 4px;border-bottom:1px solid #e2e8f0;font-size:0.76rem;">
+        <div>
+          <span class="subj-tag" style="font-size:0.65rem;">${String(v.subj || '').replace(/</g, '&lt;')}</span>
+          <strong style="color:#334155;">${String(v.range || '').replace(/</g, '&lt;')}</strong>
+          <span style="color:#059669;font-size:0.7rem;margin-left:4px;">（✅ ${String(v.verifiedAt || '').replace(/</g, '&lt;')} 確認済）</span>
+        </div>
+        <button type="button" style="border:1px solid #cbd5e1;background:#ffffff;color:#475569;border-radius:6px;padding:3px 7px;font-size:0.68rem;font-weight:bold;cursor:pointer;white-space:nowrap;" onclick="restoreVerifiedHomework('${v.id}')">↩ 戻す</button>
+      </div>
+    `).join('');
   }
 }
 
@@ -6101,6 +6615,7 @@ function toggleRecallMyRule(cardId, fromQuiz = false) {
     }
   } else {
     renderRecallView();
+    renderHomeworkTabView();
     renderLessonReportsView();
     renderTerminalMapView();
     if (currentOpenTmapUnitId) openTmapUnitModal(currentOpenTmapUnitId);
@@ -7161,6 +7676,26 @@ function importFromTeacherCode() {
           addedReports++;
         }
       });
+      if (Array.isArray(pushObj.homeworkTasks)) {
+        pushObj.homeworkTasks.forEach(ht => {
+          if (!ht || !ht.range) return;
+          const dup = homeworkTasks.some(x => x.range === ht.range && x.dueDate === (ht.dueDate || ''));
+          if (!dup) {
+            const now = new Date();
+            homeworkTasks.push({
+              id: ht.id || `hw_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              createdDate: ht.createdDate || `${now.getMonth() + 1}/${now.getDate()}`,
+              dueDate: ht.dueDate || '',
+              dueTime: ht.dueTime || '',
+              subj: ht.subj || '英語',
+              range: ht.range,
+              memo: ht.memo || '',
+              studentDone: false,
+              source: 'teacher'
+            });
+          }
+        });
+      }
       if (Array.isArray(pushObj.preds)) {
         pushObj.preds.forEach(ps => {
           const exists = predictionSets.some(x => x.id === ps.id || x.title === ps.title);
@@ -7236,7 +7771,9 @@ function copyUnifiedTerminalReport() {
   const activeLevels = (unitMapState && unitMapState.levels) ? unitMapState.levels : {};
   const lv4Plus = Object.values(activeLevels).filter(lv => lv === '4' || lv === '5').length;
   const ruleCnt = recallCards.filter(c => !!c.myRule).length;
-  const extraSummary = `授業リコール：覚えた済${recDone}/${recallCards.length}問（👨‍🏫講師${tCnt}・✏️自作${sCnt}・📌自分ルール${ruleCnt}） ｜ 学習マップLv4+：${lv4Plus}単元 ｜ 予想問題：${predictionSets.filter(p => p.tries > 0).length}/${predictionSets.length}件完了\n`;
+  const hwRem = (homeworkTasks || []).length;
+  const hwVer = (verifiedHomeworkHistory || []).length;
+  const extraSummary = `宿題：現在${hwRem}件（先生確認クリア済${hwVer}件） ｜ 授業リコール：覚えた済${recDone}/${recallCards.length}問（👨‍🏫講師${tCnt}・✏️自作${sCnt}・📌自分ルール${ruleCnt}） ｜ 学習マップLv4+：${lv4Plus}単元\n`;
   const finalText = baseReport.replace('--- 講師アプリ取り込みコード ---', extraSummary + '--- 講師アプリ取り込みコード ---');
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(finalText).then(() => {
