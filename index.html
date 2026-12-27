@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>プレインズ 学習ターミナル v7.5｜学楽塾ブレインズ 蒲生校</title>
+  <title>プレインズ 学習ターミナル v7.8｜学楽塾ブレインズ 蒲生校</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -93,27 +93,71 @@
     .title-chip.selected .title-chip-name { color: var(--primary); }
     .title-chip-cond { font-size: 0.6rem; color: var(--muted); margin-top: 2px; line-height: 1.2; }
 
-    /* 中断データ再開バナー */
-    .resume-card {
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      color: white; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
-      box-shadow: 0 6px 15px -3px rgba(16, 185, 129, 0.35);
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    /* 中断データストック（最大3件）バナー */
+    .resume-stock-wrap {
+      background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+      color: white; border-radius: 14px; padding: 12px 13px; margin-bottom: 14px;
+      box-shadow: 0 6px 15px -3px rgba(16, 185, 129, 0.32);
     }
-    .resume-info { font-size: 0.8rem; line-height: 1.35; }
-    .resume-title { font-weight: bold; font-size: 0.94rem; margin-bottom: 2px; }
-    .resume-btns { display: flex; flex-direction: column; gap: 5px; }
+    .resume-stock-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 9px;
+    }
+    .resume-stock-title {
+      font-weight: 900; font-size: 0.9rem; display: flex; align-items: center; gap: 5px;
+    }
+    .resume-stock-badge {
+      background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 2px 9px; border-radius: 99px; font-size: 0.72rem; font-weight: 900; white-space: nowrap;
+    }
+    .resume-stock-list {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .resume-slot-card {
+      background: rgba(255, 255, 255, 0.97); color: #0f172a; border-radius: 11px;
+      padding: 10px 11px; border: 1.5px solid #a7f3d0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .resume-slot-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 5px;
+    }
+    .resume-slot-name {
+      font-weight: 900; font-size: 0.85rem; color: #064e3b; line-height: 1.3; word-break: break-word;
+    }
+    .resume-slot-time {
+      font-size: 0.66rem; color: #64748b; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    }
+    .resume-slot-meta {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      font-size: 0.73rem; color: #334155; font-weight: 700; margin-bottom: 8px;
+    }
+    .resume-fmt-pill {
+      background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7;
+      border-radius: 6px; padding: 1px 6px; font-size: 0.67rem; font-weight: 800; white-space: nowrap;
+    }
+    .resume-slot-actions {
+      display: grid; grid-template-columns: 1.25fr 1fr auto; gap: 6px; align-items: center;
+    }
     .btn-resume {
-      background: #ffffff; color: #047857; border: none; border-radius: 8px;
-      padding: 7px 12px; font-weight: bold; font-size: 0.8rem; cursor: pointer; white-space: nowrap;
+      background: #059669; color: #ffffff; border: none; border-radius: 8px;
+      padding: 8px 8px; font-weight: 900; font-size: 0.78rem; cursor: pointer; white-space: nowrap; text-align: center;
     }
+    .btn-resume:active { transform: scale(0.98); }
     .btn-grade-resume {
-      background: #fef08a; color: #854d0e; border: none; border-radius: 7px;
-      padding: 5px 10px; font-weight: bold; font-size: 0.75rem; cursor: pointer; white-space: nowrap;
+      background: #fef3c7; color: #92400e; border: 1.5px solid #fcd34d; border-radius: 8px;
+      padding: 7px 6px; font-weight: 800; font-size: 0.74rem; cursor: pointer; white-space: nowrap; text-align: center;
     }
     .btn-discard-resume {
-      background: rgba(0,0,0,0.2); color: white; border: none; border-radius: 6px;
-      padding: 4px 8px; font-size: 0.68rem; cursor: pointer;
+      background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 7px 9px; font-size: 0.72rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    /* 3枠満杯時の上書きスロット選択モーダル用カード */
+    .slot-replace-card {
+      width: 100%; text-align: left; background: #f8fafc; border: 2px solid #cbd5e1;
+      border-radius: 11px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; transition: 0.15s;
+    }
+    .slot-replace-card:hover, .slot-replace-card:active {
+      border-color: #059669; background: #ecfdf5;
     }
 
     /* 本日の復習ミッションカード */
@@ -520,7 +564,26 @@
     .report-profile-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 6px; margin-bottom: 8px; }
     .report-input {
       padding: 8px 10px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.4);
-      background: rgba(255,255,255,0.95); color: #1e293b; font-size: 0.84rem; font-weight: bold; width: 100%;
+      background: rgba(255,255,255,0.95); color: #1e293b; font-size: 0.84rem; font-weight: bold;
+      width: 100%; max-width: 100%; min-width: 0; display: block;
+    }
+    /* iOS Safariの type="date" / type="time" の固有最小幅による枠はみ出し・重なりを完全防止 */
+    input[type="date"].report-input,
+    input[type="time"].report-input {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: 38px;
+      line-height: 1.25;
+      padding: 7px 8px !important;
+      margin: 0 !important;
+    }
+    /* Grid子要素の min-width:auto によるスマホ横溢れ防止 */
+    .hw-form-card > div > div,
+    .recall-form-step > div > div {
+      min-width: 0;
     }
     .btn-send-report {
       width: 100%; padding: 11px; border: none; border-radius: 10px;
@@ -672,9 +735,9 @@
     }
     .tmode-ico { font-size: 1.05rem; line-height: 1; }
     .tmode-dot {
-      position: absolute; top: 4px; right: 6px; background: #ef4444; color: #ffffff;
-      font-size: 0.6rem; font-weight: 900; padding: 1px 5px; border-radius: 10px;
-      line-height: 1.2;
+      position: absolute; top: 2px; right: 2px; background: #ef4444; color: #ffffff;
+      font-size: 0.56rem; font-weight: 900; padding: 1px 4px; border-radius: 10px;
+      line-height: 1.15; pointer-events: none;
     }
 
     /* 授業リコール＆予想問題 共通カードスタイル */
@@ -702,24 +765,65 @@
     .subj-chip.active { background: #0f766e; color: #ffffff; border-color: #0f766e; }
 
     .recall-card-item {
-      background: #ffffff; border: 1.5px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-bottom: 8px;
+      background: #ffffff; border: 1.8px solid #cbd5e1; border-radius: 14px;
+      padding: 12px 13px; margin-bottom: 12px;
+      box-shadow: 0 3px 9px rgba(15, 23, 42, 0.04);
     }
-    .recall-card-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px;
+    /* 1段目：一番目立たせたい「科目＋期限カウントダウン」バー */
+    .recall-deadline-hero {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px;
+      padding: 6px 10px; margin-bottom: 9px;
+    }
+    .recall-deadline-dates {
+      font-size: 0.8rem; color: #334155; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .recall-deadline-due-strong {
+      color: #0f172a; font-size: 0.86rem; font-weight: 900;
     }
     .subj-tag {
-      font-size: 0.68rem; font-weight: bold; padding: 2px 8px; border-radius: 6px;
-      background: #ccfbf1; color: #0f766e;
+      font-size: 0.72rem; font-weight: 900; padding: 3px 9px; border-radius: 7px;
+      background: #0f766e; color: #ffffff; white-space: nowrap;
     }
-    .recall-q { font-weight: bold; font-size: 0.9rem; color: #1e293b; margin-bottom: 6px; line-height: 1.4; }
+    /* 2段目：主役の「問題文ボックス」（大きく・くっきり・何をすべきか一目で分かる） */
+    .recall-q-hero-box {
+      background: #f0f9ff; border: 1.8px solid #bae6fd; border-left: 5px solid #0284c7;
+      border-radius: 10px; padding: 11px 12px; margin-bottom: 9px;
+    }
+    .recall-q-label {
+      font-size: 0.68rem; font-weight: 900; color: #0369a1; letter-spacing: 0.02em;
+      margin-bottom: 4px; display: flex; align-items: center; gap: 4px;
+    }
+    .recall-q {
+      font-weight: 900; font-size: 1.07rem; color: #0f172a; margin: 0; line-height: 1.52;
+      letter-spacing: 0.01em; word-break: break-word;
+    }
+    /* 答え表示・非表示ボックス */
     .recall-a-box {
-      background: #f0fdfa; border: 1px dashed #5eead4; border-radius: 8px;
-      padding: 9px 10px; font-size: 0.82rem; color: #115e59; line-height: 1.45; cursor: pointer;
+      background: #f0fdfa; border: 1.8px solid #5eead4; border-radius: 10px;
+      padding: 11px 12px; font-size: 0.92rem; color: #064e3b; line-height: 1.55; cursor: pointer;
     }
     .recall-a-hidden {
-      background: #f1f5f9; border: 1.5px dashed #94a3b8; border-radius: 8px;
-      padding: 9px 10px; font-size: 0.8rem; color: #475569; font-weight: bold; text-align: center; cursor: pointer;
+      background: #f8fafc; border: 1.8px dashed #94a3b8; border-radius: 10px;
+      padding: 11px 10px; font-size: 0.86rem; color: #334155; font-weight: 800; text-align: center; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .recall-a-hidden:active { background: #e2e8f0; border-color: #64748b; }
+    /* 最下段：控えめな補助タグ（単元名・講師・Lv・編集ボタン）を1〜2行で静かにまとめるフッター */
+    .recall-card-meta-footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      margin-top: 9px; padding-top: 7px; border-top: 1px dashed #e2e8f0; flex-wrap: wrap;
+    }
+    .recall-meta-tags-left {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; flex: 1;
+    }
+    .recall-mini-meta {
+      display: inline-block; font-size: 0.62rem; font-weight: 700; color: #64748b;
+      background: #f1f5f9; border-radius: 4px; padding: 1px 5px;
+      max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;
+    }
+    .recall-meta-actions-right {
+      display: flex; align-items: center; gap: 4px; flex-shrink: 0;
     }
 
     .pred-hero {
@@ -779,10 +883,11 @@
     .recall-form-step.step-a { border-color: #34d399; background: #ecfdf5; }
     .recall-step-lbl {
       font-size: 0.74rem; font-weight: 900; display: flex; justify-content: space-between;
-      align-items: center; margin-bottom: 4px; color: #0f172a;
+      align-items: center; gap: 6px; margin-bottom: 6px; color: #0f172a;
     }
     .recall-step-badge {
-      font-size: 0.65rem; padding: 2px 7px; border-radius: 99px; font-weight: bold;
+      font-size: 0.64rem; padding: 2px 8px; border-radius: 99px; font-weight: bold;
+      white-space: nowrap; flex-shrink: 0;
     }
     .badge-front { background: #0284c7; color: #ffffff; }
     .badge-back { background: #059669; color: #ffffff; }
@@ -928,9 +1033,9 @@
       border-color: #fbbf24; background: linear-gradient(to right, #fffbeb 0%, #ffffff 35%);
     }
     .myrule-note-strip {
-      background: #fef3c7; border-left: 3.5px solid #f59e0b; border-radius: 0 7px 7px 0;
-      padding: 6px 9px; margin: 4px 0 7px; font-size: 0.78rem; color: #92400e;
-      font-weight: bold; line-height: 1.4; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: #fffbeb; border: 1px solid #fde68a; border-left: 3.5px solid #f59e0b; border-radius: 7px;
+      padding: 5px 8px; margin: 0 0 8px; font-size: 0.73rem; color: #92400e;
+      font-weight: 700; line-height: 1.38; display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
     .myrules-book-box {
       background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
@@ -1081,6 +1186,39 @@
       border-color: #fdba74;
       background: linear-gradient(to right, #fff7ed 0%, #ffffff 30%);
     }
+
+    .hw-top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rc-subj-unit-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.65fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .rc-dates-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rc-graph-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+      gap: 5px;
+      align-items: center;
+    }
+    @media (max-width: 420px) {
+      .rc-graph-grid {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .rc-graph-grid input:first-child {
+        grid-column: 1 / -1;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1090,7 +1228,7 @@
   <div id="home-screen">
     <div class="header-wrap">
       <div class="school-tag">学楽塾ブレインズ 蒲生校 生徒情報ターミナル</div>
-      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.5</span></h1>
+      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.8</span></h1>
     </div>
 
     <!-- 大モード切り替えバー（英単語 / リコール / 宿題 / 指導報告 / マップ / テスト目標 / 連携） -->
@@ -1152,17 +1290,13 @@
 
     <!-- タブ1：ステージ学習 -->
     <div id="view-learn">
-      <!-- 中断中のセッション再開カード -->
-      <div id="resume-banner" class="resume-card hidden">
-        <div class="resume-info">
-          <div class="resume-title">⏸ 中断したテストがあります</div>
-          <div id="resume-detail-text">Stage 1（第 12 / 50 問から再開可能）</div>
+      <!-- 中断中のセッション再開ストック（最大3件） -->
+      <div id="resume-banner" class="resume-stock-wrap hidden">
+        <div class="resume-stock-header">
+          <div class="resume-stock-title">⏸ 中断ストック（あとから再開OK）</div>
+          <div class="resume-stock-badge" id="resume-stock-count-badge">0 / 3 枠</div>
         </div>
-        <div class="resume-btns">
-          <button type="button" class="btn-resume" onclick="resumeSavedSession()">▶ 続きから再開</button>
-          <button type="button" class="btn-grade-resume" onclick="gradeSavedSession()">🏁 ここまでを採点</button>
-          <button type="button" class="btn-discard-resume" onclick="discardSavedSession()">破棄する</button>
-        </div>
+        <div class="resume-stock-list" id="resume-stock-list"></div>
       </div>
 
       <!-- 本日の復習ミッション -->
@@ -1510,10 +1644,10 @@
         <!-- ① 科目・授業日（自動で1週間後の期限セット）・学習マップ単元リンク -->
         <div class="recall-form-step">
           <div class="recall-step-lbl">
-            <span>① 教科・授業日（期限1週間）・学習マップ単元</span>
-            <span style="font-size:0.65rem;color:#0f766e;font-weight:bold;">⏰1週間期限＋🗺️マップ</span>
+            <span>① 教科・授業日・単元</span>
+            <span class="recall-step-badge" style="background:#ccfbf1;color:#0f766e;">⏰1週間期限・🗺️連動</span>
           </div>
-          <div style="display:grid;grid-template-columns:0.85fr 1.65fr;gap:6px;margin-bottom:6px;">
+          <div class="rc-subj-unit-grid">
             <select id="new-recall-subj" class="report-input" style="border-color:#cbd5e1;padding:7px 8px;" onchange="populateRecallUnitSelect()">
               <option value="英語">英語</option>
               <option value="数学">数学</option>
@@ -1525,41 +1659,41 @@
               <option value="">-- 🗺️ 単元を選ぶ（任意） --</option>
             </select>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <div class="rc-dates-grid">
             <div>
-              <label style="font-size:0.67rem;font-weight:800;color:#475569;display:block;margin-bottom:2px;">🗓 授業・出題日</label>
-              <input type="date" id="new-recall-date" class="report-input" style="border-color:#cbd5e1;padding:6px 7px;font-size:0.78rem;margin:0;" onchange="onRecallLessonDateChange()">
+              <label style="font-size:0.68rem;font-weight:800;color:#475569;display:block;margin-bottom:3px;white-space:nowrap;">🗓 授業・出題日</label>
+              <input type="date" id="new-recall-date" class="report-input" style="border-color:#cbd5e1;font-size:0.78rem;" onchange="onRecallLessonDateChange()">
             </div>
             <div>
-              <label style="font-size:0.67rem;font-weight:800;color:#0f766e;display:block;margin-bottom:2px;">⏰ 定着期限（標準1週間後）</label>
-              <input type="date" id="new-recall-due-date" class="report-input" style="border-color:#5eead4;padding:6px 7px;font-size:0.78rem;margin:0;background:#f0fdfa;">
+              <label style="font-size:0.68rem;font-weight:800;color:#0f766e;display:block;margin-bottom:3px;white-space:nowrap;">⏰ 定着期限(1週間)</label>
+              <input type="date" id="new-recall-due-date" class="report-input" style="border-color:#5eead4;font-size:0.78rem;background:#f0fdfa;">
             </div>
           </div>
-          <input type="text" id="new-recall-title" style="margin:0;padding:7px 9px;" placeholder="単元メモ・小見出し（空欄なら選んだ単元名が自動設定されます）">
+          <input type="text" id="new-recall-title" style="margin:0;padding:8px 9px;" placeholder="単元メモ・小見出し（空欄なら単元名が自動設定）">
           <input type="hidden" id="new-recall-teacher" value="">
         </div>
 
         <!-- ② 問題（オモテ面：出題される文 ＋ 図形写真／関数グラフ対応） -->
         <div class="recall-form-step step-q">
           <div class="recall-step-lbl">
-            <span style="color:#0369a1;">② ❓ 問題文 ＋ 図形・関数グラフ（任意）</span>
-            <span class="recall-step-badge badge-front">オモテ面（出題）</span>
+            <span style="color:#0369a1;">② ❓ 問題文 ＋ 図・グラフ</span>
+            <span class="recall-step-badge badge-front">オモテ面(出題)</span>
           </div>
-          <textarea id="new-recall-q" style="height:52px;margin:2px 0 4px;background:#ffffff;" placeholder="例：次のグラフの直線の式を求めなさい。／「お寿司を食べるのはどうですか？」を英語で書くと？"></textarea>
-          <div class="photo-attach-row" style="margin:4px 0 0;flex-wrap:wrap;">
-            <label class="btn-photo-pick" style="border-color:#0284c7;color:#0369a1;font-size:0.74rem;padding:6px 9px;" for="new-recall-qphoto-input">📷 問題の図形・プリント写真</label>
+          <textarea id="new-recall-q" style="height:56px;margin:2px 0 4px;background:#ffffff;" placeholder="例：次のグラフの直線の式を求めなさい。／「お寿司を食べるのはどうですか？」を英語で書くと？"></textarea>
+          <div class="photo-attach-row" style="margin:4px 0 0;flex-wrap:wrap;gap:6px;">
+            <label class="btn-photo-pick" style="border-color:#0284c7;color:#0369a1;font-size:0.73rem;padding:6px 9px;" for="new-recall-qphoto-input">📷 問題図の写真</label>
             <input type="file" id="new-recall-qphoto-input" accept="image/*" style="display:none;" onchange="handleRecallFrontPhotoSelect(this)">
-            <button type="button" class="btn-photo-pick" style="border-color:#4f46e5;color:#4338ca;font-size:0.74rem;padding:6px 9px;" onclick="document.getElementById('new-recall-graph-maker').classList.toggle('hidden')">📈 関数グラフ作成</button>
+            <button type="button" class="btn-photo-pick" style="border-color:#4f46e5;color:#4338ca;font-size:0.73rem;padding:6px 9px;" onclick="document.getElementById('new-recall-graph-maker').classList.toggle('hidden')">📈 関数グラフ作成</button>
             <span id="new-recall-qphoto-status" style="font-size:0.72rem;color:#0369a1;font-weight:bold;"></span>
-            <button type="button" id="btn-clear-recall-qphoto" class="hidden" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:3px 7px;font-size:0.7rem;font-weight:bold;cursor:pointer;" onclick="clearPendingRecallFrontPhoto()">✕ 図写真取消</button>
+            <button type="button" id="btn-clear-recall-qphoto" class="hidden" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:3px 7px;font-size:0.7rem;font-weight:bold;cursor:pointer;" onclick="clearPendingRecallFrontPhoto()">✕ 図取消</button>
           </div>
           <img id="new-recall-qphoto-preview" class="recall-photo-thumb hidden" alt="問題図プレビュー">
           <div id="new-recall-graph-maker" class="hidden" style="margin-top:6px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:8px;">
-            <div style="font-size:0.72rem;font-weight:bold;color:#3730a3;margin-bottom:4px;">📈 関数グラフ自動描画（比例・反比例・一次関数・放物線）</div>
-            <div style="display:grid;grid-template-columns:1.3fr 1fr auto;gap:5px;align-items:center;">
+            <div style="font-size:0.72rem;font-weight:bold;color:#3730a3;margin-bottom:5px;">📈 関数グラフ自動描画（比例・反比例・一次関数・放物線）</div>
+            <div class="rc-graph-grid">
               <input type="text" id="new-recall-graph-fn" style="margin:0;padding:6px 8px;font-size:0.76rem;background:#fff;" placeholder="式（例: 2x-1, -x+3, 0.5x^2, 6/x）" oninput="previewRecallMakerGraph()">
               <input type="text" id="new-recall-graph-pts" style="margin:0;padding:6px 8px;font-size:0.76rem;background:#fff;" placeholder="点（例: (0,-1),(2,3)P）" oninput="previewRecallMakerGraph()">
-              <button type="button" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:6px 7px;font-size:0.7rem;font-weight:bold;cursor:pointer;" onclick="clearRecallMakerGraph()">クリア</button>
+              <button type="button" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:6px 8px;font-size:0.7rem;font-weight:bold;cursor:pointer;white-space:nowrap;" onclick="clearRecallMakerGraph()">クリア</button>
             </div>
             <div id="new-recall-graph-preview" style="margin-top:6px;"></div>
           </div>
@@ -1568,8 +1702,8 @@
         <!-- ③ 答え・写真（ウラ面：隠れていてタップで出る正解） -->
         <div class="recall-form-step step-a">
           <div class="recall-step-lbl">
-            <span style="color:#047857;">③ 💡 答え・先生の解説 または 📷ノート写真</span>
-            <span class="recall-step-badge badge-back">ウラ面（正解）</span>
+            <span style="color:#047857;">③ 💡 答え・解説・ノート写真</span>
+            <span class="recall-step-badge badge-back">ウラ面(正解)</span>
           </div>
           <textarea id="new-recall-a" style="height:54px;margin:2px 0 4px;background:#ffffff;" placeholder="例：How about eating sushi?（aboutは前置詞だから後ろは~ing！）&#10;※下に答えのノート写真を添付した場合は文字なしでもOK！"></textarea>
           <div class="photo-attach-row" style="margin:4px 0 0;">
@@ -1660,25 +1794,26 @@
         <div class="section-title" id="hw-form-heading" style="color:#92400e;margin-bottom:8px;">➕ 新しい宿題を登録する</div>
         <input type="hidden" id="editing-hw-id" value="">
 
-        <div style="display:grid;grid-template-columns:1fr 1.25fr 0.9fr;gap:6px;margin-bottom:8px;">
-          <div>
-            <label class="hw-field-lbl" for="hw-subj-input">① 科目</label>
-            <select id="hw-subj-input" class="report-input" style="border-color:#fcd34d;padding:7px 8px;background:#fff;">
-              <option value="英語">英語</option>
-              <option value="数学">数学</option>
-              <option value="国語">国語</option>
-              <option value="理科">理科</option>
-              <option value="社会">社会</option>
-              <option value="その他">その他</option>
-            </select>
-          </div>
+        <div style="margin-bottom:8px;">
+          <label class="hw-field-lbl" for="hw-subj-input">① 科目</label>
+          <select id="hw-subj-input" class="report-input" style="border-color:#fcd34d;padding:8px 10px;background:#fff;">
+            <option value="英語">英語</option>
+            <option value="数学">数学</option>
+            <option value="国語">国語</option>
+            <option value="理科">理科</option>
+            <option value="社会">社会</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+
+        <div class="hw-top-grid">
           <div>
             <label class="hw-field-lbl" for="hw-due-date-input">② 提出期限（日付）</label>
-            <input type="date" id="hw-due-date-input" class="report-input" style="border-color:#fcd34d;padding:6px 7px;background:#fff;font-size:0.8rem;">
+            <input type="date" id="hw-due-date-input" class="report-input" style="border-color:#fcd34d;background:#fff;font-size:0.82rem;">
           </div>
           <div>
             <label class="hw-field-lbl" for="hw-due-time-input">時間（任意）</label>
-            <input type="time" id="hw-due-time-input" class="report-input" style="border-color:#fcd34d;padding:6px 6px;background:#fff;font-size:0.8rem;" placeholder="17:30">
+            <input type="time" id="hw-due-time-input" class="report-input" style="border-color:#fcd34d;background:#fff;font-size:0.82rem;">
           </div>
         </div>
 
@@ -1930,16 +2065,20 @@
   <div id="terminal-quiz-screen" class="hidden">
     <div class="quiz-header">
       <div class="quiz-header-row">
-        <div class="badge-group">
-          <strong id="tq-progress" style="color:var(--text);">第 1 / 5 問</strong>
-          <span id="tq-badge" class="part-badge">英語</span>
+        <div class="badge-group" style="flex-wrap:wrap;gap:6px;">
+          <strong id="tq-progress" style="color:var(--text);font-size:0.84rem;">第 1 / 5 問</strong>
+          <span id="tq-badge" class="subj-tag" style="font-size:0.72rem;padding:2px 8px;">英語</span>
+          <span id="tq-deadline-pill" class="hw-countdown-pill hidden" style="font-size:0.72rem;padding:2px 9px;"></span>
         </div>
         <button type="button" class="btn-pause" onclick="closeTerminalQuiz()">✕ 一覧に戻る</button>
       </div>
     </div>
-    <div class="question-card" style="height:auto;min-height:150px;justify-content:center;gap:10px;">
-      <div class="question-sub" id="tq-sub">先生に教わったポイントを思い出そう！</div>
-      <div class="word" id="tq-question" style="font-size:1.12rem;-webkit-line-clamp:7;line-height:1.45;"></div>
+    <div class="question-card" style="height:auto;min-height:165px;justify-content:center;align-items:stretch;text-align:left;gap:8px;padding:16px 15px;background:#f0f9ff;border:2px solid #7dd3fc;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span style="font-size:0.74rem;font-weight:900;color:#0369a1;">❓ 問題</span>
+        <span id="tq-sub" style="font-size:0.65rem;color:#64748b;font-weight:600;max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
+      </div>
+      <div class="word" id="tq-question" style="font-size:1.22rem;font-weight:900;color:#0f172a;-webkit-line-clamp:10;line-height:1.52;text-align:left;"></div>
       <div id="tq-q-visual" style="width:100%;"></div>
     </div>
     <div id="tq-body"></div>
@@ -2051,6 +2190,21 @@
       <div class="modal-actions">
         <button type="button" class="btn-modal-cancel" onclick="closeSetupModal()">キャンセル</button>
         <button type="button" class="btn-modal-go" onclick="confirmAndStartQuiz()">テスト開始！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 中断ストック上限（3件満杯）時の入れ替え選択モーダル -->
+  <div id="pause-slot-modal" class="modal-overlay hidden" onclick="if(event.target===this) closePauseSlotModal()">
+    <div class="modal-box">
+      <div class="modal-title" style="color:#047857;">⏸ 中断ストックが満杯です（3 / 3枠）</div>
+      <div class="modal-desc">
+        中断データは<strong>最大3つまで</strong>ストックできます。どのストックに上書き保存するかタップして選んでください。<br>
+        <span style="font-size:0.73rem;color:#64748b;">（※上書きしても、すでに解いた問題ごとの学習記録・正答率は消えずに残ります）</span>
+      </div>
+      <div id="pause-slot-replace-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" onclick="closePauseSlotModal()">テストに戻る</button>
       </div>
     </div>
   </div>
@@ -2439,7 +2593,11 @@ function generatePrepSvgChoices(target) {
 const STAGE_INTERVAL_DAYS = [0, 1, 3, 7, 14, 30, 60, 90];
 
 const SRS_STORAGE_KEY = 'brains_gamou_plains_srs_v6';
-const PAUSE_STORAGE_KEY = 'brains_gamou_plains_paused_session_v1';
+const PAUSE_STORAGE_KEY = 'brains_gamou_plains_paused_session_v1'; // 旧・単一中断キー（自動移行用）
+const PAUSE_STOCK_KEY = 'brains_gamou_plains_paused_stock_v2'; // 最大3件の中断ストック配列キー
+const MAX_PAUSE_SLOTS = 3;
+let activeResumeSlotId = null;
+let pendingPausePayload = null;
 const LEGACY_KEYS = ['brains_gamou_plains_srs_v5', 'brains_gamou_plains_srs_v4', 'brains_gamou_plains_srs_v3', 'brains_gamou_plains_srs_v2', 'kikutan1120_srs_master_v1'];
 
 // srsData[id] = { stage, nextDue, missCount, attempts, correctTotal }
@@ -2988,25 +3146,114 @@ function switchCategory(cat) {
   });
 }
 
+function formatSavedAtShort(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  if (isNaN(d.getTime())) return '';
+  return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function getPauseFormatBadgeLabel(saved) {
+  const m = saved.mode || 'en-ja';
+  const pNum = saved.pendingQuizConfig ? saved.pendingQuizConfig.partNum : null;
+  if (m === 'write-self') {
+    if (pNum === 11 || pNum === 12) return '✍️図解→筆記';
+    if (pNum === 16) return '✍️活用筆記';
+    return '✍️ノート筆記';
+  }
+  if (pNum === 11 || pNum === 12) return '🎨図解4択';
+  if (pNum === 16) return '🔄活用4択';
+  if (m === 'ja-en') return '日→英4択';
+  return '英→日4択';
+}
+
+function loadPausedSessions() {
+  let list = [];
+  try {
+    const rawStock = localStorage.getItem(PAUSE_STOCK_KEY);
+    if (rawStock) {
+      const parsed = JSON.parse(rawStock);
+      if (Array.isArray(parsed)) list = parsed;
+    }
+    // 旧バージョンの単一中断データがあれば自動で1枠目へ引き継ぎ移行
+    const legacyRaw = localStorage.getItem(PAUSE_STORAGE_KEY);
+    if (legacyRaw) {
+      const leg = JSON.parse(legacyRaw);
+      localStorage.removeItem(PAUSE_STORAGE_KEY);
+      if (leg && Array.isArray(leg.quizIds) && leg.currentIdx < leg.quizIds.length) {
+        leg.slotId = leg.slotId || ('ps_' + Date.now());
+        leg.savedAt = leg.savedAt || Date.now();
+        list.unshift(leg);
+      }
+      localStorage.setItem(PAUSE_STOCK_KEY, JSON.stringify(list.slice(0, MAX_PAUSE_SLOTS)));
+    }
+  } catch (e) {
+    list = [];
+  }
+  const valid = list.filter(s => s && Array.isArray(s.quizIds) && s.currentIdx < s.quizIds.length);
+  valid.forEach((s, idx) => {
+    if (!s.slotId) s.slotId = 'ps_auto_' + idx + '_' + Date.now();
+  });
+  return valid.slice(0, MAX_PAUSE_SLOTS);
+}
+
+function savePausedSessions(list) {
+  try {
+    const trimmed = (list || []).slice(0, MAX_PAUSE_SLOTS);
+    if (trimmed.length === 0) {
+      localStorage.removeItem(PAUSE_STOCK_KEY);
+    } else {
+      localStorage.setItem(PAUSE_STOCK_KEY, JSON.stringify(trimmed));
+    }
+    localStorage.removeItem(PAUSE_STORAGE_KEY);
+  } catch (e) {}
+}
+
+function removePausedSessionById(slotId) {
+  if (!slotId) return;
+  const list = loadPausedSessions().filter(s => s.slotId !== slotId);
+  savePausedSessions(list);
+}
+
 function renderResumeBanner() {
   const banner = document.getElementById('resume-banner');
-  try {
-    const raw = localStorage.getItem(PAUSE_STORAGE_KEY);
-    if (!raw) {
-      banner.classList.add('hidden');
-      return;
-    }
-    const saved = JSON.parse(raw);
-    if (!saved || !saved.quizIds || saved.currentIdx >= saved.quizIds.length) {
-      banner.classList.add('hidden');
-      return;
-    }
-    document.getElementById('resume-detail-text').innerText =
-      `${saved.label}（第 ${saved.currentIdx + 1} / ${saved.quizIds.length} 問から再開できます）`;
-    banner.classList.remove('hidden');
-  } catch (e) {
+  const listEl = document.getElementById('resume-stock-list');
+  const badgeEl = document.getElementById('resume-stock-count-badge');
+  if (!banner || !listEl) return;
+
+  const list = loadPausedSessions();
+  if (list.length === 0) {
     banner.classList.add('hidden');
+    listEl.innerHTML = '';
+    return;
   }
+
+  if (badgeEl) badgeEl.innerText = `${list.length} / ${MAX_PAUSE_SLOTS} 枠ストック中`;
+  banner.classList.remove('hidden');
+
+  listEl.innerHTML = list.map((s, idx) => {
+    const answeredCnt = Array.isArray(s.sessionResults) ? s.sessionResults.length : s.currentIdx;
+    const fmtText = getPauseFormatBadgeLabel(s);
+    const timeStr = formatSavedAtShort(s.savedAt);
+    const safeLabel = (s.label || '学習セッション').replace(/</g, '&lt;');
+    return `
+      <div class="resume-slot-card">
+        <div class="resume-slot-top">
+          <div class="resume-slot-name">【枠${idx + 1}】${safeLabel}</div>
+          ${timeStr ? `<span class="resume-slot-time">🕒 ${timeStr}</span>` : ''}
+        </div>
+        <div class="resume-slot-meta">
+          <span class="resume-fmt-pill">${fmtText}</span>
+          <span>第 <strong>${s.currentIdx + 1}</strong> / ${s.quizIds.length} 問から再開（解答済 ${answeredCnt}問）</span>
+        </div>
+        <div class="resume-slot-actions">
+          <button type="button" class="btn-resume" onclick="resumeSavedSession('${s.slotId}')">▶ 続きから再開</button>
+          <button type="button" class="btn-grade-resume" onclick="gradeSavedSession('${s.slotId}')">🏁 ここまで採点</button>
+          <button type="button" class="btn-discard-resume" onclick="discardSavedSession('${s.slotId}')" title="この中断ストックを破棄">🗑 破棄</button>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function renderEssentialStages() {
@@ -3352,7 +3599,7 @@ function startGachiTest() {
   choiceCorrectCount = 0;
   elapsedBeforePause = 0;
   sessionResults = [];
-  localStorage.removeItem(PAUSE_STORAGE_KEY);
+  activeResumeSlotId = null;
 
   showScreen('quiz-screen');
   const timerBadge = document.getElementById('timer-badge');
@@ -4000,6 +4247,7 @@ function snapshotClearedParts() {
 function initSession(resumeState = null) {
   snapshotClearedParts();
   if (resumeState) {
+    activeResumeSlotId = resumeState.slotId || null;
     mode = resumeState.mode || 'en-ja';
     isTimeAttack = resumeState.isTimeAttack;
     currentIdx = resumeState.currentIdx;
@@ -4014,6 +4262,8 @@ function initSession(resumeState = null) {
       return item ? { ...r, item } : null;
     }).filter(Boolean);
   } else {
+    // 新規テスト開始時は既存の3枠ストックを一切消さずに保持！
+    activeResumeSlotId = null;
     mode = document.getElementById('modal-mode-select').value;
     isTimeAttack = document.getElementById('modal-time-toggle').checked;
     currentIdx = 0;
@@ -4021,7 +4271,6 @@ function initSession(resumeState = null) {
     choiceCorrectCount = 0;
     elapsedBeforePause = 0;
     sessionResults = [];
-    localStorage.removeItem(PAUSE_STORAGE_KEY);
   }
 
   showScreen('quiz-screen');
@@ -4041,12 +4290,42 @@ function initSession(resumeState = null) {
 }
 
 function pauseAndSaveSession() {
+  if (isTrialMode) {
+    if (confirm('体験診断モードは記録を保存せずにホームへ戻ります。よろしいですか？')) {
+      backToHome();
+    }
+    return;
+  }
   if (timerInterval) clearInterval(timerInterval);
   const currentElapsed = isTimeAttack ? (elapsedBeforePause + (Date.now() - startTime)) : 0;
 
   saveSRS();
 
+  const list = loadPausedSessions();
+  // ① 再開したストックを再び中断する場合はその枠を更新
+  // ② 同じステージ・同じ問題形式の中断データが既にある場合も重複防止のためその枠を更新
+  let targetIdx = -1;
+  if (activeResumeSlotId) {
+    targetIdx = list.findIndex(s => s.slotId === activeResumeSlotId);
+  }
+  if (targetIdx === -1 && pendingQuizConfig) {
+    targetIdx = list.findIndex(s =>
+      s.pendingQuizConfig &&
+      s.pendingQuizConfig.type === pendingQuizConfig.type &&
+      s.pendingQuizConfig.partNum === pendingQuizConfig.partNum &&
+      s.pendingQuizConfig.subMode === pendingQuizConfig.subMode &&
+      s.mode === mode &&
+      (pendingQuizConfig.type !== 'diag' || s.selectedDiagScope === selectedDiagScope)
+    );
+  }
+
+  const slotId = (targetIdx !== -1 && list[targetIdx].slotId)
+    ? list[targetIdx].slotId
+    : (activeResumeSlotId || ('ps_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)));
+
   const payload = {
+    slotId,
+    savedAt: Date.now(),
     label: pendingQuizConfig.label || '学習セッション',
     pendingQuizConfig,
     selectedDiagScope,
@@ -4066,24 +4345,93 @@ function pauseAndSaveSession() {
     }))
   };
 
-  try {
-    localStorage.setItem(PAUSE_STORAGE_KEY, JSON.stringify(payload));
-  } catch (e) {}
+  if (targetIdx !== -1) {
+    // 該当枠を更新して一番上（最新）に移動
+    list.splice(targetIdx, 1);
+    list.unshift(payload);
+    savePausedSessions(list);
+    activeResumeSlotId = null;
+    renderDashboard();
+    showScreen('home-screen');
+    return;
+  }
 
+  if (list.length < MAX_PAUSE_SLOTS) {
+    list.unshift(payload);
+    savePausedSessions(list);
+    activeResumeSlotId = null;
+    renderDashboard();
+    showScreen('home-screen');
+    return;
+  }
+
+  // すでに3枠埋まっている場合は、上書きする枠を選ばせるモーダルを表示
+  elapsedBeforePause = currentElapsed;
+  pendingPausePayload = payload;
+  openPauseSlotReplaceModal(list);
+}
+
+function openPauseSlotReplaceModal(list) {
+  const container = document.getElementById('pause-slot-replace-list');
+  if (!container) return;
+  container.innerHTML = list.map((s, idx) => {
+    const fmtText = getPauseFormatBadgeLabel(s);
+    const timeStr = formatSavedAtShort(s.savedAt);
+    const safeLabel = (s.label || '学習セッション').replace(/</g, '&lt;');
+    return `
+      <button type="button" class="slot-replace-card" onclick="confirmReplacePauseSlot('${s.slotId}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+          <strong style="font-size:0.86rem;color:#064e3b;">【枠${idx + 1}を上書き】${safeLabel}</strong>
+          <span style="font-size:0.68rem;color:#64748b;font-weight:bold;">${timeStr ? '🕒 ' + timeStr : ''}</span>
+        </div>
+        <div style="font-size:0.75rem;color:#334155;">
+          <span class="resume-fmt-pill">${fmtText}</span>
+          第 ${s.currentIdx + 1} / ${s.quizIds.length} 問で中断中 → <strong>今回のテストに置き換える</strong>
+        </div>
+      </button>
+    `;
+  }).join('');
+  document.getElementById('pause-slot-modal').classList.remove('hidden');
+}
+
+function confirmReplacePauseSlot(replaceSlotId) {
+  if (!pendingPausePayload) return;
+  const list = loadPausedSessions().filter(s => s.slotId !== replaceSlotId);
+  list.unshift(pendingPausePayload);
+  savePausedSessions(list);
+  pendingPausePayload = null;
+  activeResumeSlotId = null;
+  document.getElementById('pause-slot-modal').classList.add('hidden');
   renderDashboard();
   showScreen('home-screen');
 }
 
-function resumeSavedSession() {
+function closePauseSlotModal() {
+  pendingPausePayload = null;
+  document.getElementById('pause-slot-modal').classList.add('hidden');
+  // タイマー再開
+  if (isTimeAttack) {
+    startTime = Date.now();
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(updateTimer, 100);
+  }
+}
+
+function resumeSavedSession(slotId) {
   try {
-    const raw = localStorage.getItem(PAUSE_STORAGE_KEY);
-    if (!raw) return;
-    const saved = JSON.parse(raw);
+    const list = loadPausedSessions();
+    const saved = slotId ? list.find(s => s.slotId === slotId) : list[0];
+    if (!saved) return;
     const allDb = getAllWordDatabase();
     const restoredItems = saved.quizIds
       .map(id => allDb.find(w => w.id === id))
       .filter(Boolean);
-    if (restoredItems.length === 0) return;
+    if (restoredItems.length === 0) {
+      alert('該当する問題データが見つからないため再開できません（削除された自作テストの可能性があります）。');
+      removePausedSessionById(saved.slotId);
+      renderResumeBanner();
+      return;
+    }
 
     quizData = restoredItems;
     initSession(saved);
@@ -4103,18 +4451,21 @@ function finishSessionEarly() {
   }
   if (confirm(`ここまで解いた ${sessionResults.length} 問分で採点・結果表示しますか？\n（※残りの未解答分はスキップされ、解いた分だけで正答率と苦手リストを作成します）`)) {
     if (timerInterval) clearInterval(timerInterval);
-    localStorage.removeItem(PAUSE_STORAGE_KEY);
+    if (activeResumeSlotId) {
+      removePausedSessionById(activeResumeSlotId);
+      activeResumeSlotId = null;
+    }
     // すでに解いた問題数にquizDataを切り詰めて採点画面へ進む
     quizData = quizData.slice(0, sessionResults.length);
     showResult();
   }
 }
 
-function gradeSavedSession() {
+function gradeSavedSession(slotId) {
   try {
-    const raw = localStorage.getItem(PAUSE_STORAGE_KEY);
-    if (!raw) return;
-    const saved = JSON.parse(raw);
+    const list = loadPausedSessions();
+    const saved = slotId ? list.find(s => s.slotId === slotId) : list[0];
+    if (!saved) return;
     const allDb = getAllWordDatabase();
     const restoredResults = (saved.sessionResults || []).map(r => {
       const item = allDb.find(w => w.id === r.id);
@@ -4122,12 +4473,13 @@ function gradeSavedSession() {
     }).filter(Boolean);
 
     if (restoredResults.length === 0) {
-      alert('まだ1問も解答されていないため、採点できません。');
+      alert('このストックはまだ1問も解答されていないため採点できません。「▶ 続きから再開」で1問以上解くか、「🗑 破棄」を選んでください。');
       return;
     }
 
     pendingQuizConfig = saved.pendingQuizConfig || pendingQuizConfig;
     selectedDiagScope = saved.selectedDiagScope || selectedDiagScope;
+    mode = saved.mode || mode;
     isTimeAttack = saved.isTimeAttack;
     elapsedBeforePause = saved.elapsedMs || 0;
     startTime = Date.now();
@@ -4136,16 +4488,20 @@ function gradeSavedSession() {
     sessionResults = restoredResults;
     quizData = restoredResults.map(r => r.item);
 
-    localStorage.removeItem(PAUSE_STORAGE_KEY);
+    removePausedSessionById(saved.slotId);
+    activeResumeSlotId = null;
     showResult();
   } catch (e) {
     alert('採点データの読み込みに失敗しました。');
   }
 }
 
-function discardSavedSession() {
-  if (confirm('中断中のテストデータを破棄しますか？（すでに解答した分の学習記録は保存されています）')) {
-    localStorage.removeItem(PAUSE_STORAGE_KEY);
+function discardSavedSession(slotId) {
+  const list = loadPausedSessions();
+  const target = slotId ? list.find(s => s.slotId === slotId) : list[0];
+  const titleName = target ? `「${target.label}」` : 'この中断テスト';
+  if (confirm(`${titleName}の中断ストックを破棄しますか？\n（※すでに解答した問題の学習記録はそのまま残ります）`)) {
+    if (target) removePausedSessionById(target.slotId);
     renderResumeBanner();
   }
 }
@@ -4170,7 +4526,10 @@ function toggleUnsure() {
 function nextQuestion() {
   if (currentIdx >= quizData.length) {
     if (isTimeAttack && timerInterval) clearInterval(timerInterval);
-    localStorage.removeItem(PAUSE_STORAGE_KEY);
+    if (activeResumeSlotId) {
+      removePausedSessionById(activeResumeSlotId);
+      activeResumeSlotId = null;
+    }
     showResult();
     return;
   }
@@ -4637,6 +4996,7 @@ function importProgress() {
       if (parsed.p) studentProfile = { ...studentProfile, ...parsed.p };
       if (parsed.y) dailyStudySec = { ...parsed.y };
       if (Array.isArray(parsed.hw)) { homeworkTasks = parsed.hw; saveTerminalExtra(); }
+      if (Array.isArray(parsed.ps)) { savePausedSessions(parsed.ps); }
       if (parsed.um && typeof parsed.um === 'object') {
         unitMapState.levels = { ...(unitMapState.levels || {}), ...parsed.um };
         saveTerminalExtra();
@@ -4683,6 +5043,8 @@ function resetAllProgress() {
     };
     diagHistory = [];
     localStorage.removeItem(PAUSE_STORAGE_KEY);
+    localStorage.removeItem(PAUSE_STOCK_KEY);
+    activeResumeSlotId = null;
     saveSRS();
     renderDashboard();
     renderGachiHistory();
@@ -4837,6 +5199,7 @@ function unpackSrsEntries(packedStr) {
 }
 
 function buildCompactBackupObj(maxSrs = 9999) {
+  const psList = maxSrs >= 9999 ? loadPausedSessions() : [];
   return {
     v: 25,
     um: (unitMapState && unitMapState.levels && Object.keys(unitMapState.levels).length > 0) ? unitMapState.levels : undefined,
@@ -4849,7 +5212,8 @@ function buildCompactBackupObj(maxSrs = 9999) {
     t: customTitleParts,
     p: studentProfile,
     y: dailyStudySec,
-    hw: homeworkTasks.slice(0, 30)
+    hw: homeworkTasks.slice(0, 30),
+    ps: psList.length > 0 ? psList : undefined
   };
 }
 
@@ -5091,6 +5455,7 @@ function startTrialDiagnostic() {
   }
 
   isTrialMode = true;
+  activeResumeSlotId = null;
   trialStudentInfo = { grade, name };
   pendingQuizConfig = { type: 'trial', partNum: 0, subMode: 'normal', label: `体験診断：${grade} ${name}` };
 
@@ -6641,7 +7006,7 @@ async function toggleRecallStockAnswer(wrapEl, cardId) {
     wrapEl.setAttribute('data-open', '0');
     wrapEl.innerHTML = `
       <div class="recall-a-hidden">
-        👀 タップして「答え${c.hasPhoto ? '（📷写真）' : ''}」を表示する
+        👀 タップして「答え${c.hasPhoto ? '（📷写真）' : ''}」を確認する
       </div>
     `;
     return;
@@ -6751,66 +7116,77 @@ function buildRecallCardItemHtml(c) {
   const qInfo = evaluateRecallQuality(c);
   const resolvedUid = resolveCardUnitId(c);
   const unitObj = resolvedUid ? getMapUnitById(resolvedUid) : null;
-  const statusBadge = isDone
-    ? `<span class="status-pill pill-clear">✅ 覚えた済${c.doneDate ? ' (' + c.doneDate + ')' : ''}</span>`
-    : `<span class="stage-badge">🔥 復習中 (Lv.${c.stage || 0})</span>`;
-  const originBadge = orig === 'teacher'
-    ? `<span class="recall-title-pill" style="background:#dbeafe;color:#1e40af;border-color:#93c5fd;">👨‍🏫講師</span>`
-    : `<span class="recall-title-pill" style="background:#fae8ff;color:#86198f;border-color:#f0abfc;">✏️自作</span>`;
-  const qualityBadge = orig === 'student'
-    ? `<span class="recall-title-pill" title="${qInfo.reason}" style="background:${qInfo.score === 3 ? '#dcfce7' : (qInfo.score === 1 ? '#fee2e2' : '#f1f5f9')};color:${qInfo.score === 3 ? '#166534' : (qInfo.score === 1 ? '#991b1b' : '#475569')};border-color:${qInfo.score === 3 ? '#86efac' : (qInfo.score === 1 ? '#fca5a5' : '#cbd5e1')};">${qInfo.label}</span>`
-    : '';
-  const missBadge = (c.missCount || 0) > 0
-    ? `<span class="recall-title-pill" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca;">つまずき${c.missCount}回</span>`
-    : '';
-  const unitBadge = unitObj
-    ? `<span class="recall-title-pill" style="background:#eef2ff;color:#3730a3;border-color:#c7d2fe;">🗺️ ${unitObj.id}</span>`
-    : '';
-  const titleBadge = c.title
-    ? `<span class="recall-title-pill">🏷 ${c.title.replace(/</g, '&lt;')}</span>`
-    : '';
-  const photoBadge = c.hasPhoto
-    ? `<span class="subj-tag" style="background:#fef3c7;color:#92400e;margin-left:3px;">📷写真つき</span>`
-    : '';
-  const ruleNoteHtml = isRule
-    ? `<div class="myrule-note-strip">
-         <span>📌 自分ルール${c.myRuleNote ? '：' + c.myRuleNote.replace(/</g, '&lt;') : '（絶対覚える鉄則として登録中）'}</span>
-         <button type="button" style="border:none;background:rgba(255,255,255,0.75);color:#92400e;border-radius:5px;padding:2px 6px;font-size:0.68rem;font-weight:bold;cursor:pointer;white-space:nowrap;" onclick="editRecallMyRuleNote('${c.id}')">✎メモ</button>
-       </div>`
-    : '';
+
   const rDates = resolveRecallDates(c);
   const rcDeadlineCardCls = isDone ? '' : (rDates.cd.diffDays !== null && rDates.cd.diffDays < 0 ? 'is-rc-overdue' : (rDates.cd.diffDays === 0 ? 'is-rc-today' : ''));
-  const rcDeadlineStripHtml = isDone
-    ? `<div style="font-size:0.71rem;color:#64748b;margin-bottom:5px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-         <span>🗓 出題日：${rDates.dispCreated}</span>
-         <span>（期限：${rDates.dispDue}）</span>
+
+  // 1段目：生徒が一番最初に見るべき「教科 ＋ 期限と残り日数」を大きく明快に表示
+  const topDeadlineHtml = isDone
+    ? `<div class="recall-deadline-hero" style="background:#f0fdf4;border-color:#bbf7d0;">
+         <div class="recall-deadline-dates">
+           <span class="subj-tag">${c.subj}</span>
+           <span style="font-size:0.75rem;color:#166534;">🗓 出題 ${rDates.dispCreated}（期限 ${rDates.dispDue}）</span>
+         </div>
+         <span class="status-pill pill-clear" style="font-size:0.74rem;padding:3px 9px;">✅ 覚えた済${c.doneDate ? ' (' + c.doneDate + ')' : ''}</span>
        </div>`
-    : `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:4px 8px;margin-bottom:6px;font-size:0.72rem;">
-         <span style="color:#475569;">🗓 出題：<strong>${rDates.dispCreated}</strong> → 期限：<strong>${rDates.dispDue}</strong></span>
-         <span class="hw-countdown-pill ${rDates.cd.pillClass}" style="font-size:0.69rem;padding:2px 8px;">${rDates.cd.label}</span>
+    : `<div class="recall-deadline-hero">
+         <div class="recall-deadline-dates">
+           <span class="subj-tag">${c.subj}</span>
+           <span>期限：<strong class="recall-deadline-due-strong">${rDates.dispDue}</strong><span style="font-size:0.7rem;color:#64748b;font-weight:600;margin-left:4px;">(出題 ${rDates.dispCreated})</span></span>
+         </div>
+         <span class="hw-countdown-pill ${rDates.cd.pillClass}" style="font-size:0.78rem;padding:4px 11px;">${rDates.cd.label}</span>
        </div>`;
+
+  // 2段目：主役の「問題文」（大きく・くっきり）
   const safeQ = (c.q || '').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+
+  // 📌自分ルールメモ（登録時のみコンパクトに表示）
+  const ruleNoteHtml = isRule
+    ? `<div class="myrule-note-strip">
+         <span>📌 鉄則メモ${c.myRuleNote ? '：' + c.myRuleNote.replace(/</g, '&lt;') : '（自分ルール登録中）'}</span>
+         <button type="button" style="border:none;background:rgba(255,255,255,0.85);color:#92400e;border-radius:5px;padding:2px 6px;font-size:0.65rem;font-weight:bold;cursor:pointer;white-space:nowrap;" onclick="editRecallMyRuleNote('${c.id}')">✎編集</button>
+       </div>`
+    : '';
+
+  // 最下段フッター：単元タグや講師・Lvなどの補助情報は小さく1行テキスト風にして邪魔しないように配置
+  const safeTitle = c.title ? c.title.replace(/</g, '&lt;') : '';
+  const originMini = orig === 'teacher' ? '👨‍🏫講師' : '✏️自作';
+  const stageMini = isDone ? '' : `Lv.${c.stage || 0}`;
+  const unitMini = unitObj ? `<span class="recall-mini-meta" style="color:#4338ca;background:#eef2ff;">🗺️${unitObj.id}</span>` : '';
+  const titleMini = safeTitle ? `<span class="recall-mini-meta" title="${safeTitle}">🏷${safeTitle}</span>` : '';
+  const missMini = (c.missCount || 0) > 0
+    ? `<span class="recall-mini-meta" style="background:#fef2f2;color:#b91c1c;">ミス${c.missCount}</span>`
+    : '';
+  const qualityMini = (orig === 'student' && qInfo.score !== 2)
+    ? `<span class="recall-mini-meta" title="${qInfo.reason}">${qInfo.label}</span>`
+    : '';
+  const photoMini = c.hasPhoto
+    ? `<span class="recall-mini-meta" style="background:#fef3c7;color:#92400e;">📷写真</span>`
+    : '';
+
   return `
     <div class="recall-card-item ${isDone ? 'is-done' : ''} ${isRule ? 'is-myrule' : ''} ${rcDeadlineCardCls}">
-      <div class="recall-card-top">
-        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;">
-          <span class="subj-tag">${c.subj}</span>${originBadge}${unitBadge}${titleBadge}${qualityBadge}${missBadge}${photoBadge}
-        </div>
-        <div style="display:flex;align-items:center;gap:4px;">
-          <button type="button" class="btn-myrule-pin ${isRule ? 'active' : ''}" onclick="toggleRecallMyRule('${c.id}')" title="自分ルール帳へブックマーク登録／解除">${isRule ? '📌ルール済' : '📌ルール'}</button>
-          ${statusBadge}
-          <button type="button" style="border:1px solid #cbd5e1;background:#ffffff;border-radius:6px;padding:2px 6px;color:#334155;cursor:pointer;font-size:0.72rem;font-weight:bold;" onclick="editRecallCard('${c.id}')" title="問題・答え・期限を編集">✏️</button>
-          <button type="button" style="border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.82rem;" onclick="deleteRecallCard('${c.id}')" title="削除">🗑</button>
-        </div>
+      ${topDeadlineHtml}
+      <div class="recall-q-hero-box">
+        <div class="recall-q-label">❓ 問題（頭の中で答えを思い出そう！）</div>
+        <div class="recall-q">${safeQ}</div>
+        ${buildRecallVisualBlockHtml(c.graphQ, c.svgQ)}
+        ${c.hasPhotoQ ? `<div class="rc-front-photo-slot" data-qphoto-id="${c.id}"></div>` : ''}
       </div>
-      ${rcDeadlineStripHtml}
       ${ruleNoteHtml}
-      <div class="recall-q">❓ ${safeQ}</div>
-      ${buildRecallVisualBlockHtml(c.graphQ, c.svgQ)}
-      ${c.hasPhotoQ ? `<div class="rc-front-photo-slot" data-qphoto-id="${c.id}"></div>` : ''}
       <div data-open="0" onclick="toggleRecallStockAnswer(this, '${c.id}')">
         <div class="recall-a-hidden">
-          👀 タップして「答え${c.hasPhoto ? '（📷写真）' : ''}」を表示する
+          👀 タップして「答え${c.hasPhoto ? '（📷写真）' : ''}」を確認する
+        </div>
+      </div>
+      <div class="recall-card-meta-footer">
+        <div class="recall-meta-tags-left">
+          <span class="recall-mini-meta">${originMini}${stageMini ? '・' + stageMini : ''}</span>${unitMini}${titleMini}${missMini}${photoMini}${qualityMini}
+        </div>
+        <div class="recall-meta-actions-right">
+          <button type="button" class="btn-myrule-pin ${isRule ? 'active' : ''}" style="font-size:0.65rem;padding:2px 6px;" onclick="toggleRecallMyRule('${c.id}')" title="自分ルール帳へ登録／解除">${isRule ? '📌ルール済' : '📌ルール'}</button>
+          <button type="button" style="border:1px solid #e2e8f0;background:#f8fafc;border-radius:5px;padding:2px 6px;color:#475569;cursor:pointer;font-size:0.66rem;font-weight:bold;" onclick="editRecallCard('${c.id}')" title="編集">✏️</button>
+          <button type="button" style="border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.76rem;padding:1px 3px;" onclick="deleteRecallCard('${c.id}')" title="削除">🗑</button>
         </div>
       </div>
     </div>
@@ -7470,6 +7846,7 @@ function renderTerminalQuizQuestion() {
       ps.bestScore = Math.max(ps.bestScore || 0, tqState.ok);
     }
     saveTerminalExtra();
+    const dlDone = document.getElementById('tq-deadline-pill'); if (dlDone) dlDone.classList.add('hidden');
     document.getElementById('tq-progress').innerText = '完了！';
     document.getElementById('tq-sub').innerText = 'お疲れさまでした！';
     document.getElementById('tq-question').innerText = `結果：${tqState.ok} / ${total} 問正解（${acc}%）`;
@@ -7487,9 +7864,21 @@ function renderTerminalQuizQuestion() {
   const qVisEl = document.getElementById('tq-q-visual');
   if (qVisEl) qVisEl.innerHTML = '';
 
+  const dlPillEl = document.getElementById('tq-deadline-pill');
   if (tqState.type === 'recall') {
-    document.getElementById('tq-badge').innerText = cur.title ? `${cur.subj}｜${cur.title}` : `${cur.subj}（Lv.${cur.stage || 0}）`;
-    document.getElementById('tq-sub').innerText = cur.title ? `🏷 単元：${cur.title}` : '🧠 答えを頭の中で思い出そう！';
+    const rDates = resolveRecallDates(cur);
+    document.getElementById('tq-badge').innerText = cur.subj || 'リコール';
+    if (dlPillEl) {
+      if (cur.done) {
+        dlPillEl.className = 'status-pill pill-clear';
+        dlPillEl.innerText = '✅ 覚えた済';
+      } else {
+        dlPillEl.className = `hw-countdown-pill ${rDates.cd.pillClass}`;
+        dlPillEl.innerText = `期限 ${rDates.dispDue}（${rDates.cd.label}）`;
+      }
+      dlPillEl.classList.remove('hidden');
+    }
+    document.getElementById('tq-sub').innerText = cur.title ? `🏷 ${cur.title}` : '';
     document.getElementById('tq-question').innerText = cur.q;
     if (qVisEl) {
       qVisEl.innerHTML = buildRecallVisualBlockHtml(cur.graphQ, cur.svgQ) +
@@ -7522,7 +7911,9 @@ function renderTerminalQuizQuestion() {
     `;
   } else {
     const ps = predictionSets[tqState.predIdx];
+    const pDates = resolveRecallDates(ps);
     document.getElementById('tq-badge').innerText = ps.subj || '予想問題';
+    if (dlPillEl) { dlPillEl.className = `hw-countdown-pill ${pDates.cd.pillClass}`; dlPillEl.innerText = `期限 ${pDates.dispDue}（${pDates.cd.label}）`; dlPillEl.classList.remove('hidden'); }
     document.getElementById('tq-sub').innerText = '📝 最も適切な答えを選ぼう！';
     document.getElementById('tq-question').innerText = cur.q;
 
