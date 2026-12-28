@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>プレインズ 学習ターミナル v7.8｜学楽塾ブレインズ 蒲生校</title>
+  <title>プレインズ 学習ターミナル v7.9｜学楽塾ブレインズ 蒲生校</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -1228,7 +1228,7 @@
   <div id="home-screen">
     <div class="header-wrap">
       <div class="school-tag">学楽塾ブレインズ 蒲生校 生徒情報ターミナル</div>
-      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.8</span></h1>
+      <h1 style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;">プレインズ 学習ターミナル <span style="font-size:0.66rem;background:#e0e7ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-weight:bold;">v7.9</span></h1>
     </div>
 
     <!-- 大モード切り替えバー（英単語 / リコール / 宿題 / 指導報告 / マップ / テスト目標 / 連携） -->
@@ -1752,19 +1752,33 @@
         </div>
       </div>
 
-      <!-- 覚えた済カードはここから卒業して学習マップへ積み上がる案内バナー -->
-      <div class="recall-grad-banner" onclick="switchTerminalMode('map')">
+      <!-- 覚えた済カード＆全履歴ショートカットバナー -->
+      <div class="recall-grad-banner" onclick="setRecallHistoryTab('done')">
         <div style="font-size:0.78rem;color:#115e59;line-height:1.4;">
           🏆 覚えた済の積み上げ：<strong style="font-size:0.95rem;color:#0f766e;" id="rc-graduated-count">0問</strong><br>
-          <span style="font-size:0.69rem;color:#0f766e;">※「覚えた！」にした問題はここから卒業し、🗺️学習マップの単元に蓄積されます</span>
+          <span style="font-size:0.69rem;color:#0f766e;">※タップで「覚えた済」一覧を表示（復習中への戻し・🗺️マップ確認もOK）</span>
         </div>
-        <span style="font-size:0.74rem;font-weight:900;color:#0f766e;background:#ffffff;padding:6px 10px;border-radius:8px;border:1px solid #5eead4;white-space:nowrap;">🗺️ マップで見る →</span>
+        <span style="font-size:0.74rem;font-weight:900;color:#0f766e;background:#ffffff;padding:6px 10px;border-radius:8px;border:1px solid #5eead4;white-space:nowrap;" onclick="event.stopPropagation(); switchTerminalMode('map')">🗺️ マップ →</span>
       </div>
 
       <div class="section-header">
-        <div class="section-title">🔥 いま復習中のリコール帳（<span id="rc-cnt-active">0</span>問）</div>
+        <div class="section-title">📚 リコール一覧・履歴＆復活（復習中 <span id="rc-cnt-active">0</span>問）</div>
         <button type="button" class="unlock-toggle" style="color:#0f766e;background:#ccfbf1;border-color:#5eead4;" onclick="startRecallQuiz('all')">復習中を全問テスト</button>
       </div>
+
+      <!-- 状態切り替え4タブ（復習中 / 覚えた済 / 削除済ゴミ箱 / これまでの全履歴） -->
+      <div class="recall-status-tabs" style="grid-template-columns: repeat(4, 1fr); margin-bottom:8px;">
+        <button type="button" class="recall-status-tab active" id="rc-htab-active" onclick="setRecallHistoryTab('active')" style="font-size:0.69rem;padding:6px 2px;">🔥 復習中(<span id="rc-tab-cnt-active">0</span>)</button>
+        <button type="button" class="recall-status-tab" id="rc-htab-done" onclick="setRecallHistoryTab('done')" style="font-size:0.69rem;padding:6px 2px;">✅ 覚えた(<span id="rc-tab-cnt-done">0</span>)</button>
+        <button type="button" class="recall-status-tab" id="rc-htab-trash" onclick="setRecallHistoryTab('trash')" style="font-size:0.69rem;padding:6px 2px;">🗑 削除済(<span id="rc-tab-cnt-trash">0</span>)</button>
+        <button type="button" class="recall-status-tab" id="rc-htab-all" onclick="setRecallHistoryTab('all')" style="font-size:0.69rem;padding:6px 2px;">📚 全履歴(<span id="rc-tab-cnt-all">0</span>)</button>
+      </div>
+
+      <!-- キーワード検索（過去のリコールをすぐ探せる） -->
+      <div style="margin-bottom:8px;">
+        <input type="text" id="recall-search-input" class="report-input" style="border-color:#cbd5e1;background:#ffffff;font-size:0.8rem;padding:7px 10px;" placeholder="🔍 問題文・答え・単元名でこれまでのリコールを検索..." oninput="renderRecallView()">
+      </div>
+
       <div class="subj-filter-row" id="recall-subj-filters">
         <button type="button" class="subj-chip active" onclick="filterRecallSubj('ALL', this)">すべて</button>
         <button type="button" class="subj-chip" onclick="filterRecallSubj('英語', this)">英語</button>
@@ -4997,6 +5011,8 @@ function importProgress() {
       if (parsed.y) dailyStudySec = { ...parsed.y };
       if (Array.isArray(parsed.hw)) { homeworkTasks = parsed.hw; saveTerminalExtra(); }
       if (Array.isArray(parsed.ps)) { savePausedSessions(parsed.ps); }
+      if (Array.isArray(parsed.rc)) { recallCards = parsed.rc; saveTerminalExtra(); }
+      if (Array.isArray(parsed.drc)) { deletedRecallCards = parsed.drc; saveTerminalExtra(); }
       if (parsed.um && typeof parsed.um === 'object') {
         unitMapState.levels = { ...(unitMapState.levels || {}), ...parsed.um };
         saveTerminalExtra();
@@ -5200,6 +5216,8 @@ function unpackSrsEntries(packedStr) {
 
 function buildCompactBackupObj(maxSrs = 9999) {
   const psList = maxSrs >= 9999 ? loadPausedSessions() : [];
+  const rcFull = maxSrs >= 9999 && Array.isArray(recallCards) && recallCards.length > 0 ? recallCards : undefined;
+  const drcFull = maxSrs >= 9999 && Array.isArray(deletedRecallCards) && deletedRecallCards.length > 0 ? deletedRecallCards : undefined;
   return {
     v: 25,
     um: (unitMapState && unitMapState.levels && Object.keys(unitMapState.levels).length > 0) ? unitMapState.levels : undefined,
@@ -5213,7 +5231,9 @@ function buildCompactBackupObj(maxSrs = 9999) {
     p: studentProfile,
     y: dailyStudySec,
     hw: homeworkTasks.slice(0, 30),
-    ps: psList.length > 0 ? psList : undefined
+    ps: psList.length > 0 ? psList : undefined,
+    rc: rcFull,
+    drc: drcFull
   };
 }
 
@@ -5582,6 +5602,8 @@ const TMAP_LEVELS = {
 };
 
 let recallCards = [];     // [ { id, date, subj, unitId, title, teacher, q, a, hasPhoto, hasPhotoQ, graphQ, graphA, svgQ, svgA, myRule, myRuleNote, done, doneDate, stage, nextDue, missCount } ]
+let deletedRecallCards = []; // 誤削除してもいつでも復活できるゴミ箱ストック（写真Blobも保持）
+let recallHistoryTab = 'active'; // 'active' | 'done' | 'trash' | 'all'
 let lessonReports = [];   // [ { id, date, time, subj, teacher, unit, taught, homework:[{text, done}], comment, recallCount } ]
 let homeworkTasks = [];   // [ { id, createdDate, dueDate, dueTime, subj, range, memo, studentDone, source } ]
 let verifiedHomeworkHistory = []; // [ { ...task, verifiedAt } ] 直近30件保持（誤操作復元＆講師レポート用）
@@ -5708,6 +5730,7 @@ function loadTerminalExtra() {
     if (raw) {
       const p = JSON.parse(raw);
       recallCards = p.recallCards || [];
+      deletedRecallCards = p.deletedRecallCards || [];
       lessonReports = p.lessonReports || [];
       homeworkTasks = p.homeworkTasks || [];
       verifiedHomeworkHistory = p.verifiedHomeworkHistory || [];
@@ -5727,6 +5750,7 @@ function loadTerminalExtra() {
     }
   } catch (e) {
     recallCards = [];
+    deletedRecallCards = [];
     predictionSets = [];
     examRecords = [];
   }
@@ -5736,6 +5760,7 @@ function saveTerminalExtra() {
   try {
     localStorage.setItem(TERMINAL_EXTRA_KEY, JSON.stringify({
       recallCards,
+      deletedRecallCards,
       lessonReports,
       homeworkTasks,
       verifiedHomeworkHistory,
@@ -6899,7 +6924,7 @@ async function addStudentRecallCard() {
 }
 
 async function editRecallCard(cardId) {
-  const c = recallCards.find(x => x.id === cardId);
+  const c = recallCards.find(x => x.id === cardId) || deletedRecallCards.find(x => x.id === cardId);
   if (!c) return;
   closeTmapUnitModal();
   switchTerminalMode('recall');
@@ -6961,16 +6986,123 @@ function filterRecallSubj(subj, btnEl) {
   renderRecallView();
 }
 
+function setRecallHistoryTab(tabName) {
+  recallHistoryTab = tabName;
+  ['active', 'done', 'trash', 'all'].forEach(t => {
+    const btn = document.getElementById(`rc-htab-${t}`);
+    if (btn) btn.classList.toggle('active', t === tabName);
+  });
+  renderRecallView();
+}
+
+// 誤削除防止：いきなり完全消去せず「🗑 削除済（ゴミ箱）」へ移動（写真データも残す）
 function deleteRecallCard(id) {
-  if (!confirm('この授業リコールカードを完全に削除しますか？\n（※「✅ 覚えた！」を押せば消さずに🗺️学習マップへ積み上げて保管できます）')) return;
+  const target = recallCards.find(c => c.id === id);
+  if (!target) return;
+  if (!confirm('このリコールカードを「🗑 削除済（ゴミ箱）」へ移動しますか？\n（※間違えて消しても「🗑 削除済」タブからいつでも元通り復活できます！）')) return;
+
+  const d = new Date();
+  const deletedCopy = {
+    ...target,
+    deletedAt: Date.now(),
+    deletedDateLabel: `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  };
+  deletedRecallCards = [deletedCopy, ...deletedRecallCards.filter(c => c.id !== id)].slice(0, 200);
   recallCards = recallCards.filter(c => c.id !== id);
-  deleteRecallPhotoBlob(id);
-  deleteRecallPhotoBlob(id + '_Q');
+
   saveTerminalExtra();
   renderRecallView();
   renderTerminalMapView();
   if (currentOpenTmapUnitId) openTmapUnitModal(currentOpenTmapUnitId);
   updateTerminalBadges();
+}
+
+// ゴミ箱からワンタップで元通り復活！
+function restoreDeletedRecallCard(id, forceActive = false) {
+  const target = deletedRecallCards.find(c => c.id === id);
+  if (!target) return;
+  const restored = { ...target };
+  delete restored.deletedAt;
+  delete restored.deletedDateLabel;
+  if (forceActive) {
+    restored.done = false;
+    restored.stage = 0;
+    restored.nextDue = Date.now();
+  }
+  deletedRecallCards = deletedRecallCards.filter(c => c.id !== id);
+  if (!recallCards.some(c => c.id === restored.id)) {
+    recallCards.unshift(restored);
+  }
+  saveTerminalExtra();
+  renderRecallView();
+  renderTerminalMapView();
+  updateTerminalBadges();
+}
+
+// 本当に不要なカードだけゴミ箱から完全消去（この時だけ写真Blobも削除）
+function permanentlyDeleteRecallCard(id) {
+  if (!confirm('このカードをゴミ箱から完全に消去しますか？（※完全消去すると元に戻せません）')) return;
+  deletedRecallCards = deletedRecallCards.filter(c => c.id !== id);
+  deleteRecallPhotoBlob(id);
+  deleteRecallPhotoBlob(id + '_Q');
+  saveTerminalExtra();
+  renderRecallView();
+}
+
+function emptyRecallTrash() {
+  if (deletedRecallCards.length === 0) return;
+  if (!confirm(`ゴミ箱にある削除済リコール（${deletedRecallCards.length}件）をすべて完全に空にしますか？\n（※実行すると復活できなくなります）`)) return;
+  deletedRecallCards.forEach(c => {
+    deleteRecallPhotoBlob(c.id);
+    deleteRecallPhotoBlob(c.id + '_Q');
+  });
+  deletedRecallCards = [];
+  saveTerminalExtra();
+  renderRecallView();
+}
+
+function buildDeletedRecallCardItemHtml(c) {
+  const safeQ = (c.q || '').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+  const safeTitle = c.title ? c.title.replace(/</g, '&lt;') : '';
+  const prevStateTag = c.done
+    ? '<span class="recall-mini-meta" style="background:#dcfce7;color:#166534;">元:覚えた済</span>'
+    : '<span class="recall-mini-meta" style="background:#fef3c7;color:#92400e;">元:復習中</span>';
+  return `
+    <div class="recall-card-item" style="background:#fffafb;border-color:#fecdd3;">
+      <div class="recall-deadline-hero" style="background:#fef2f2;border-color:#fecaca;">
+        <div class="recall-deadline-dates">
+          <span class="subj-tag" style="background:#64748b;">${c.subj || '英語'}</span>
+          <span style="font-size:0.74rem;color:#991b1b;">🗑 削除日時：${c.deletedDateLabel || '履歴'}（出題 ${c.date || ''}）</span>
+        </div>
+        <div style="display:flex;gap:4px;align-items:center;">
+          ${prevStateTag}
+          ${safeTitle ? `<span class="recall-mini-meta">🏷${safeTitle}</span>` : ''}
+        </div>
+      </div>
+      <div class="recall-q-hero-box" style="background:#ffffff;border-color:#e2e8f0;border-left-color:#94a3b8;">
+        <div class="recall-q-label" style="color:#475569;">❓ 問題</div>
+        <div class="recall-q" style="font-size:0.98rem;">${safeQ}</div>
+        ${buildRecallVisualBlockHtml(c.graphQ, c.svgQ)}
+        ${c.hasPhotoQ ? `<div class="rc-front-photo-slot" data-qphoto-id="${c.id}"></div>` : ''}
+      </div>
+      <div data-open="0" onclick="toggleRecallStockAnswer(this, '${c.id}')" style="margin-bottom:9px;">
+        <div class="recall-a-hidden" style="padding:8px 10px;font-size:0.8rem;">
+          👀 タップして「答え${c.hasPhoto ? '（📷写真）' : ''}」を確認する
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.35fr 1fr auto;gap:6px;align-items:center;">
+        <button type="button" class="btn-stock-done" style="background:#059669;color:#ffffff;border-color:#047857;font-weight:900;" onclick="restoreDeletedRecallCard('${c.id}', true)">
+          ♻️ 復習中に復活する
+        </button>
+        <button type="button" class="btn-stock-retry" onclick="restoreDeletedRecallCard('${c.id}', false)">
+          ↩️ 元の状態で戻す
+        </button>
+        <button type="button" style="border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:8px;padding:8px 9px;font-size:0.72rem;font-weight:bold;cursor:pointer;white-space:nowrap;" onclick="permanentlyDeleteRecallCard('${c.id}')">
+          完全消去
+        </button>
+      </div>
+    </div>
+  `;
 }
 
 function setRecallCardStatus(cardId, action) {
@@ -7022,8 +7154,9 @@ async function toggleRecallStockAnswer(wrapEl, cardId) {
     }
   }
 
+  const isTrashCard = deletedRecallCards.some(x => x.id === cardId);
   const isDone = !!c.done;
-  const actionBtnsHtml = isDone
+  const actionBtnsHtml = isTrashCard ? '' : (isDone
     ? `<div style="margin-top:8px;" onclick="event.stopPropagation()">
          <button type="button" class="btn-stock-retry" style="width:100%;" onclick="setRecallCardStatus('${c.id}', 'retry')">
            🔄 もう1回やる（復習中リストへ戻す）
@@ -7036,7 +7169,7 @@ async function toggleRecallStockAnswer(wrapEl, cardId) {
          <button type="button" class="btn-stock-done" onclick="setRecallCardStatus('${c.id}', 'done')">
            ✅ 覚えた！（🗺️マップへ蓄積）
          </button>
-       </div>`;
+       </div>`);
 
   wrapEl.innerHTML = `
     <div class="recall-a-box" title="タップすると答えを隠せます">
@@ -7184,9 +7317,10 @@ function buildRecallCardItemHtml(c) {
           <span class="recall-mini-meta">${originMini}${stageMini ? '・' + stageMini : ''}</span>${unitMini}${titleMini}${missMini}${photoMini}${qualityMini}
         </div>
         <div class="recall-meta-actions-right">
+          ${isDone ? `<button type="button" style="border:1.5px solid #f59e0b;background:#fffbeb;color:#b45309;border-radius:6px;padding:2px 7px;cursor:pointer;font-size:0.66rem;font-weight:800;white-space:nowrap;" onclick="setRecallCardStatus('${c.id}', 'retry')" title="復習中リストへ復活">🔄復習に戻す</button>` : ''}
           <button type="button" class="btn-myrule-pin ${isRule ? 'active' : ''}" style="font-size:0.65rem;padding:2px 6px;" onclick="toggleRecallMyRule('${c.id}')" title="自分ルール帳へ登録／解除">${isRule ? '📌ルール済' : '📌ルール'}</button>
           <button type="button" style="border:1px solid #e2e8f0;background:#f8fafc;border-radius:5px;padding:2px 6px;color:#475569;cursor:pointer;font-size:0.66rem;font-weight:bold;" onclick="editRecallCard('${c.id}')" title="編集">✏️</button>
-          <button type="button" style="border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.76rem;padding:1px 3px;" onclick="deleteRecallCard('${c.id}')" title="削除">🗑</button>
+          <button type="button" style="border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.76rem;padding:1px 3px;" onclick="deleteRecallCard('${c.id}')" title="ゴミ箱へ移動（あとから復活可能）">🗑</button>
         </div>
       </div>
     </div>
@@ -7234,27 +7368,91 @@ function renderRecallView() {
     : '✅ 今の復習対象はすべてクリアしています！';
 
   const totalDoneAll = recallCards.filter(c => !!c.done).length;
+  const totalActiveAll = recallCards.filter(c => !c.done).length;
   const gradEl = document.getElementById('rc-graduated-count');
   if (gradEl) gradEl.innerText = `${totalDoneAll}問`;
 
-  const subjMatched = recallSubjFilter === 'ALL'
-    ? recallCards
-    : recallCards.filter(c => c.subj === recallSubjFilter);
+  const matchFilterAndQuery = (list) => {
+    const kwEl = document.getElementById('recall-search-input');
+    const kw = kwEl ? kwEl.value.trim().toLowerCase() : '';
+    return (list || []).filter(c => {
+      if (recallSubjFilter !== 'ALL' && c.subj !== recallSubjFilter) return false;
+      if (kw) {
+        const hay = `${c.q || ''} ${c.a || ''} ${c.title || ''} ${c.myRuleNote || ''} ${c.unitId || ''}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+  };
 
-  // リコール画面には「いま復習中（!c.done）」のみを表示し、覚えた済は🗺️学習マップへ卒業させる
-  const activeList = subjMatched.filter(c => !c.done).sort((a, b) => {
+  const activeList = matchFilterAndQuery(recallCards.filter(c => !c.done)).sort((a, b) => {
     const da = resolveRecallDates(a).dueDate;
     const db = resolveRecallDates(b).dueDate;
     return da.localeCompare(db);
   });
-  const subjDoneCnt = subjMatched.filter(c => !!c.done).length;
-  const elAct = document.getElementById('rc-cnt-active');
-  if (elAct) elAct.innerText = activeList.length;
+  const doneList = matchFilterAndQuery(recallCards.filter(c => !!c.done));
+  const trashList = matchFilterAndQuery(deletedRecallCards);
+  const allActiveAndDone = matchFilterAndQuery(recallCards);
+
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+  setTxt('rc-cnt-active', totalActiveAll);
+  setTxt('rc-tab-cnt-active', activeList.length);
+  setTxt('rc-tab-cnt-done', doneList.length);
+  setTxt('rc-tab-cnt-trash', trashList.length);
+  setTxt('rc-tab-cnt-all', allActiveAndDone.length + trashList.length);
+
+  ['active', 'done', 'trash', 'all'].forEach(t => {
+    const tb = document.getElementById(`rc-htab-${t}`);
+    if (tb) tb.classList.toggle('active', t === recallHistoryTab);
+  });
 
   const listEl = document.getElementById('recall-stock-list');
+  if (recallHistoryTab === 'trash') {
+    if (trashList.length === 0) {
+      listEl.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.82rem;background:#f8fafc;border-radius:12px;line-height:1.5;">🗑 現在、削除済（ゴミ箱）のリコールカードはありません。<br>今後うっかり削除してしまったカードはここに保護され、ワンタップで復活できます！</div>`;
+      return;
+    }
+    const headerBar = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:0.76rem;color:#991b1b;">
+        <span>♻️ 間違えて消したカードをワンタップで復活できます（写真・図解もそのまま復元）</span>
+        <button type="button" style="border:1px solid #fca5a5;background:#ffffff;color:#b91c1c;border-radius:6px;padding:4px 8px;font-size:0.7rem;font-weight:bold;cursor:pointer;white-space:nowrap;" onclick="emptyRecallTrash()">ゴミ箱を空にする</button>
+      </div>
+    `;
+    listEl.innerHTML = headerBar + trashList.map(c => buildDeletedRecallCardItemHtml(c)).join('');
+    hydrateFrontRecallPhotos(document.getElementById('terminal-panel-recall'));
+    return;
+  }
+
+  if (recallHistoryTab === 'done') {
+    if (doneList.length === 0) {
+      listEl.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.82rem;background:#f8fafc;border-radius:12px;line-height:1.5;">まだ「✅ 覚えた済」のリコールカードはありません。</div>`;
+      return;
+    }
+    const infoBar = `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:0.76rem;color:#166534;">✅ 覚えた済のカード一覧です。答えを開いて<strong>「🔄 もう1回やる（復習中リストへ戻す）」</strong>を押すか、右下のボタンでいつでも復習中に復活できます！</div>`;
+    listEl.innerHTML = infoBar + doneList.map(c => buildRecallCardItemHtml(c)).join('');
+    hydrateFrontRecallPhotos(document.getElementById('terminal-panel-recall'));
+    return;
+  }
+
+  if (recallHistoryTab === 'all') {
+    if (allActiveAndDone.length === 0 && trashList.length === 0) {
+      listEl.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.82rem;background:#f8fafc;border-radius:12px;">該当するリコール履歴がありません。</div>`;
+      return;
+    }
+    const cardsHtml = allActiveAndDone.map(c => buildRecallCardItemHtml(c)).join('');
+    const trashHtml = trashList.length > 0
+      ? `<div class="section-title" style="margin:14px 0 8px;color:#991b1b;">🗑 削除済（ゴミ箱）の履歴（${trashList.length}件）</div>` +
+        trashList.map(c => buildDeletedRecallCardItemHtml(c)).join('')
+      : '';
+    listEl.innerHTML = cardsHtml + trashHtml;
+    hydrateFrontRecallPhotos(document.getElementById('terminal-panel-recall'));
+    return;
+  }
+
+  // デフォルト：'active'（いま復習中）
   if (activeList.length === 0) {
-    const emptyMsg = subjDoneCnt > 0
-      ? `🎉 この教科の復習中カードはすべて「覚えた済」として <strong>🗺️ 学習マップ（計${subjDoneCnt}問）</strong> に積み上がっています！`
+    const emptyMsg = (doneList.length > 0 || trashList.length > 0)
+      ? `🎉 この教科の復習中カードは現在 0問です！（上の<strong>「✅ 覚えた(${doneList.length})」</strong>や<strong>「🗑 削除済(${trashList.length})」</strong>タブから過去のリコール一覧の確認・復活ができます）`
       : 'まだ復習中の授業リコールカードがありません。上のフォームから問題と答えを追加するか、「🔄 連携・報告」からコードを取り込もう！';
     listEl.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.82rem;background:#f8fafc;border-radius:12px;line-height:1.5;">${emptyMsg}</div>`;
     return;
