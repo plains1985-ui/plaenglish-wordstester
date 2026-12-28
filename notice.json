@@ -1,0 +1,24 @@
+{
+  "id": "winter_vocab_test_2027_0111",
+  "enabled": true,
+  "startDate": "2026-12-28",
+  "endDate": "2027-01-11",
+  "eventDate": "2027-01-11",
+  "badge": "📢 冬休み明け 全員英単語テスト",
+  "title": "1月11日（月）は全員英単語テストを実施します！",
+  "message": "冬休み中に自分の範囲を仕上げておこう。プロフィール設定の学年に合わせて範囲を確認してください。",
+  "byGrade": {
+    "中3": {
+      "label": "英単語 全部（Stage 1〜10＋必須・超基礎・文法機能語）",
+      "action": "words"
+    },
+    "中2": {
+      "label": "必須英単語 ＋ Stage 1〜4 まで",
+      "action": "essential"
+    },
+    "中1": {
+      "label": "必須英単語 ＋ Stage 1〜2 まで",
+      "action": "essential"
+    }
+  }
+}
